@@ -9,7 +9,7 @@ autonumber
 hide footbox
 
 title GET /api/v1/cheers
-caption CRB-37 · 현업자 정보 카드 목록 (정렬: 최근 가입 · 최근 접속 · 랜덤)\nCRB-68 · 회사는 company_alias 이름 + 로고 presigned GET URL\n현업자 부서 공개 · 선택 입력이라 없으면 null
+caption CRB-109 · 재학생 조회 시 카드마다 retry_available_at(7일 재신청 가능 시각) 포함\nCRB-37 · 현업자 정보 카드 목록 (정렬: 최근 가입 · 최근 접속 · 랜덤)\nCRB-68 · 회사는 company_alias 이름 + 로고 presigned GET URL\n현업자 부서 공개 · 선택 입력이라 없으면 null
 
 actor Client
 participant "UserGuard\n+ UserTypeGuard" as Guard
@@ -17,6 +17,7 @@ participant "ValidationPipe" as Pipe
 participant "CheersStudentController" as Controller
 participant "CheersStudentService" as Service
 participant "GraduatedCardRepository" as GraduatedCardRepository
+participant "CoffeeChatRequestRepository" as CoffeeChatRequestRepository
 participant "FileService" as FileService
 database PostgreSQL
 
@@ -32,8 +33,8 @@ alt query 검증 실패 (sort가 recent_joined · recent_active · random 이 �
   Pipe -[#red]-> Client: 400 (class-validator 메시지)
 end
 note right of Pipe: 기본값 sort = recent_joined, page = 1, size = 20
-Pipe -> Controller: getGraduatedList(query)
-Controller -> Service: getGraduatedList(query)
+Pipe -> Controller: getGraduatedList(query, user)
+Controller -> Service: getGraduatedList(query, userPk)
 
 Service -> Service: offset = (page - 1) * size
 Service -> Service: seed = floor(now / CHEERS_RANDOM_SEED_MINUTES분)
@@ -64,12 +65,20 @@ else
 end
 note right of Service: 트랜잭션 없음 (조회만)
 
+Service -> CoffeeChatRequestRepository: findRetryBlockedUntil(userPk, rows.graduatedPk[])
+CoffeeChatRequestRepository -> PostgreSQL: SELECT graduated_pk, max(created_at)\nFROM coffee_chat_request r JOIN student s ON s.pk = r.student_pk\nWHERE s.user_pk = ? AND r.graduated_pk IN (...) GROUP BY graduated_pk
+CoffeeChatRequestRepository --> Service: Map<graduatedPk, latestCreatedAt>
+note right
+  CRB-109: 현업자(user type graduated)가 조회하면 재학생이 아니므로 조회하지 않고 모두 null.
+  retry_available_at = latestCreatedAt + 7일이 아직 지나지 않았으면 그 시각, 아니면 null
+end note
+
 Service -> FileService: getPresignedUrls(rows.logo_key)
 note right
   서버에서 서명만 계산 (S3 호출 없음).
   같은 회사 현업자가 여러 명이어도 key당 한 번
 end note
-Service -> Service: department = gp.department | null,\nhashtags · links가 null이면 [],\nlast_active_at ISO 8601,\ncompany_logo_url = 서명 URL | null (로고 없음)
+Service -> Service: department = gp.department | null,\nhashtags · links가 null이면 [],\nlast_active_at ISO 8601,\ncompany_logo_url = 서명 URL | null (로고 없음),\nretry_available_at = ISO 8601 | null
 Service --> Controller: { items, page, size, total }
 Controller --> Client: 200 { items: CheersCardDto[], page, size, total }
 

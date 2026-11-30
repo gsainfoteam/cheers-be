@@ -42,3 +42,16 @@ export function resolveWebBaseUrl(
   );
   return null;
 }
+
+// CRB-109: 같은 현업자에게 다시 요청할 수 있게 되는 시점까지의 제한 기간
+export const RETRY_LIMIT_MS = 7 * 24 * 60 * 60 * 1000;
+
+// 마지막 요청 시각 기준 재요청 가능 시각. 이미 지났거나 요청한 적이 없으면 null
+export const retryAvailableAt = (
+  latest: Date | null | undefined,
+  now = new Date(),
+): Date | null => {
+  if (!latest) return null;
+  const at = new Date(latest.getTime() + RETRY_LIMIT_MS);
+  return at > now ? at : null;
+};

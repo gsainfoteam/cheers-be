@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { asc, eq } from "drizzle-orm";
+import { asc, eq, sql } from "drizzle-orm";
 import { coffeeChatContact } from "@drizzle/schema/coffee-chat-contact";
 import { notificationLog } from "@drizzle/schema/notification-log";
 import { CheersNotificationRetryService } from "@src/cheers/cheers-notification-retry.service";
@@ -396,5 +396,43 @@ describe("시나리오 2: 현업자 가입 → 재학생 목록 조회 → 커�
       .set("Authorization", bearer(studentSession))
       .send({ graduated_id: card.graduated_id, message: "질문" })
       .expect(409);
+  });
+
+  it("같은 현업자에게 7일 안에 다시 요청하면 409 + retry_available_at, 7일이 지나면 가능 (CRB-109)", async () => {
+    await signupGraduated(ctx);
+    const studentSession = await signupStudent(ctx);
+    const other = await signupStudent(ctx);
+    const card = (await list(studentSession)).items[0];
+    expect(card.retry_available_at).toBeNull();
+    const send = (session: Session) =>
+      http(ctx)
+        .post("/api/v1/cheers/request")
+        .set("Authorization", bearer(session))
+        .send({ graduated_id: card.graduated_id, message: "질문" });
+
+    const created = await send(studentSession).expect(201);
+    // 더블 클릭: 동시에 보내도 1건만 통과
+    const [a, b] = await Promise.all([
+      send(studentSession),
+      send(studentSession),
+    ]);
+    expect([a.status, b.status]).toEqual([409, 409]);
+    const retryAt = new Date(a.body.retry_available_at).getTime();
+    expect(retryAt).toBe(
+      new Date(created.body.created_at).getTime() + 7 * 24 * 60 * 60 * 1000,
+    );
+    expect((await list(studentSession)).items[0].retry_available_at).toBe(
+      a.body.retry_available_at,
+    );
+
+    // 다른 재학생은 영향 없음
+    expect((await list(other)).items[0].retry_available_at).toBeNull();
+    await send(other).expect(201);
+
+    // 7일이 지나면 다시 가능
+    await ctx.db.execute(
+      sql`UPDATE coffee_chat_request SET created_at = created_at - interval '7 days'`,
+    );
+    await send(studentSession).expect(201);
   });
 });

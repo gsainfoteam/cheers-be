@@ -47,8 +47,9 @@ export class CheersStudentController {
   })
   async getGraduatedList(
     @Query() query: GraduatedListQueryDto,
+    @CurrentUser() user: UserContext,
   ): Promise<PageResponseDto<CheersCardDto>> {
-    return this.cheersStudentService.getGraduatedList(query);
+    return this.cheersStudentService.getGraduatedList(query, user);
   }
 
   /** 커피챗 요청 보내기 */
@@ -59,7 +60,7 @@ export class CheersStudentController {
     400: "요청 형식 오류",
     403: "가입을 마치지 않음, 재학생이 아님",
     404: "현업자를 찾을 수 없음 (탈퇴 · 탈퇴 유예기간 · 가입 미완료 포함)",
-    409: "현업자가 연락 설정을 희망하지 않음으로 해둠",
+    409: "현업자가 연락 설정을 희망하지 않음으로 해둠, 또는 7일 안에 같은 현업자에게 이미 요청함 (본문에 retry_available_at)",
   })
   async createRequest(
     @Body() req: CreateRequestDto,

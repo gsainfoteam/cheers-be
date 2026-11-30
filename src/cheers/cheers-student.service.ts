@@ -5,6 +5,7 @@ import {
   NotFoundException,
 } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
+import { UserContext } from "@src/auth/context/user-context";
 import { DatabaseService } from "@src/database/database.service";
 import {
   CoffeeChatRequestRepository,
@@ -20,7 +21,12 @@ import {
   GRADUATED_FALLBACK_NAME,
   WITHDRAWN_ACCOUNT_NAME,
 } from "./cheers.constants";
-import { randomSeed, toOffset, toRequestStatus } from "./cheers.utils";
+import {
+  randomSeed,
+  retryAvailableAt,
+  toOffset,
+  toRequestStatus,
+} from "./cheers.utils";
 import {
   CreateRequestDto,
   CreateRequestResponseDto,
@@ -61,6 +67,7 @@ export class CheersStudentService {
 
   async getGraduatedList(
     query: GraduatedListQueryDto,
+    user: UserContext,
   ): Promise<PageResponseDto<CheersCardDto>> {
     const { rows, total } = await this.graduatedCardRepository.findPage({
       sort: query.sort,
@@ -74,9 +81,22 @@ export class CheersStudentService {
       rows.map((row) => row.companyLogoKey),
     );
 
+    // 현업자가 조회하면 재학생 요청 이력이 없어 빈 Map
+    const latestRequests =
+      await this.coffeeChatRequestRepository.findLatestCreatedAtByGraduated(
+        user.userPk,
+        rows.map((row) => row.graduatedPk),
+      );
+    const now = new Date();
+
     return {
       items: rows.map((row) => ({
         graduated_id: row.graduatedPk,
+        retry_available_at:
+          retryAvailableAt(
+            latestRequests.get(row.graduatedPk),
+            now,
+          )?.toISOString() ?? null,
         nickname: row.nickname,
         company: row.company,
         company_logo_url: row.companyLogoKey
@@ -124,6 +144,21 @@ export class CheersStudentService {
           throw new ConflictException(
             "Graduated does not accept coffee chat requests",
           );
+        }
+
+        // 같은 현업자에게 7일 안에 다시 요청 불가 (CRB-109). 락으로 동시 요청도 직렬화
+        const retryAt = retryAvailableAt(
+          await this.coffeeChatRequestRepository.lockAndFindLatestCreatedAt(
+            me.student.pk,
+            graduated.graduatedPk,
+            tx,
+          ),
+        );
+        if (retryAt) {
+          throw new ConflictException({
+            message: "Coffee chat request already sent recently",
+            retry_available_at: retryAt.toISOString(),
+          });
         }
 
         // 요청 당시의 재학생 정보 버전 (현재 = 가장 큰 version)
