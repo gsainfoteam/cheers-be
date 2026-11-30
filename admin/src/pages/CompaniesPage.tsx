@@ -238,7 +238,7 @@ export function CompaniesPage() {
       <form className="inline-form" onSubmit={handleCreate}>
         <input
           required
-          maxLength={128}
+          maxLength={30}
           value={newCompany.name}
           placeholder="회사 이름 (예: Microsoft)"
           aria-label="새 회사 이름"
@@ -294,7 +294,7 @@ export function CompaniesPage() {
                       <input
                         required
                         autoFocus
-                        maxLength={128}
+                        maxLength={30}
                         value={editing.name}
                         aria-label={`${company.name} 새 이름`}
                         onChange={(e) =>
@@ -351,7 +351,7 @@ export function CompaniesPage() {
                           <input
                             required
                             autoFocus
-                            maxLength={128}
+                            maxLength={30}
                             value={addingName.name}
                             aria-label={`${company.name}에 추가할 표기`}
                             onChange={(e) => {

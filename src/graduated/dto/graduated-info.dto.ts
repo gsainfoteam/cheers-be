@@ -50,7 +50,7 @@ export class GraduatedInfoRequestDto {
   @Transform(trim)
   @IsString()
   @IsNotEmpty()
-  @MaxLength(128)
+  @MaxLength(30)
   company_name?: string;
 
   /** 비공개 (다른 회원에게 보이지 않음). 선택 입력, 안 보내거나 빈 값이면 null 로 저장 */
@@ -62,7 +62,7 @@ export class GraduatedInfoRequestDto {
 
   @IsString()
   @IsNotEmpty()
-  @MaxLength(128)
+  @MaxLength(30)
   job: string;
 
   /** "#" 없이. 최대 5개, 각 1~20자, 중복 불가. 안 보내면 빈 배열로 교체 */

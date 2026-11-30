@@ -39,8 +39,8 @@ alt body 검증 실패
 end
 note right of Pipe
   name · nickname 은 앞뒤 공백 제거 후 검사
-  name 1~64자 / nickname ^[가-힣A-Za-z0-9_]{2,10}$ / job 1~128자 / department 는 선택 (보내면 앞뒤 공백 제거 후 1~128자, 빈 문자열은 null)
-  company_id 1~2147483647 정수 / company_name 앞뒤 공백 제거 후 1~128자 (둘 다 선택 항목)
+  name 1~64자 / nickname ^[가-힣A-Za-z0-9_]{2,10}$ / job 1~30자 / department 는 선택 (보내면 앞뒤 공백 제거 후 1~128자, 빈 문자열은 null)
+  company_id 1~2147483647 정수 / company_name 앞뒤 공백 제거 후 1~30자 (둘 다 선택 항목)
   hashtags 최대 5개, 각 1~20자, "#" 불가, 중복 불가
   links 최대 5개, http(s) URL 2048자 이하
   contact: email_enabled · kakao_enabled boolean, email 형식,

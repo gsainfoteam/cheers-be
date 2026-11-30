@@ -78,12 +78,12 @@ export function toImportRows(cells: unknown[][]): ImportRow[] {
       if (!name) return;
       const normalizedName = normalizeCompanyName(name);
       if (
-        [...name].length > 128 ||
-        [...normalizedName].length > 128 ||
+        [...name].length > 30 ||
+        [...normalizedName].length > 30 ||
         !VISIBLE_NAME.test(name)
       ) {
         errors.push(
-          `${column + 1}열: 이름은 제어 문자 없이 128자 이내여야 합니다.`,
+          `${column + 1}열: 이름은 제어 문자 없이 30자 이내여야 합니다.`,
         );
         return;
       }

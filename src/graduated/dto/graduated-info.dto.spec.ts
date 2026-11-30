@@ -53,6 +53,17 @@ describe("GraduatedInfoRequestDto", () => {
     expect(errors.map((e) => e.property)).toContain("department");
   });
 
+  it("accepts company_name and job of exactly 30 chars", async () => {
+    const { errors } = await errorsOf(
+      body({
+        company_id: undefined,
+        company_name: "가".repeat(30),
+        job: "나".repeat(30),
+      }),
+    );
+    expect(errors).toHaveLength(0);
+  });
+
   it("accepts a body without optional fields", async () => {
     const { errors } = await errorsOf(
       body({ nickname: undefined, hashtags: undefined, links: undefined }),
@@ -95,9 +106,10 @@ describe("GraduatedInfoRequestDto", () => {
     ["a nickname with a symbol", { nickname: "철수!" }],
     ["a blank company_name", { company_id: undefined, company_name: "   " }],
     [
-      "a company_name over 128 chars",
-      { company_id: undefined, company_name: "가".repeat(129) },
+      "a company_name over 30 chars",
+      { company_id: undefined, company_name: "가".repeat(31) },
     ],
+    ["a job over 30 chars", { job: "가".repeat(31) }],
     ["a company_id of 0", { company_id: 0 }],
     ["a company_id out of the integer range", { company_id: 2147483648 }],
     ["a company_id as a string", { company_id: "7" }],

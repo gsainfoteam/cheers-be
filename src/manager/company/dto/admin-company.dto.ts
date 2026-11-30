@@ -60,7 +60,7 @@ export class CreateAdminCompanyRequestDto {
   @Transform(normalizeName)
   @IsString()
   @IsNotEmpty()
-  @MaxLength(128)
+  @MaxLength(30)
   @Matches(VISIBLE_NAME)
   name: string;
 
@@ -71,7 +71,7 @@ export class CreateAdminCompanyRequestDto {
   @ArrayMaxSize(50)
   @IsString({ each: true })
   @IsNotEmpty({ each: true })
-  @MaxLength(128, { each: true })
+  @MaxLength(30, { each: true })
   @Matches(VISIBLE_NAME, { each: true })
   names?: string[];
 }
@@ -82,7 +82,7 @@ export class UpdateAdminCompanyRequestDto {
   @Transform(normalizeName)
   @IsString()
   @IsNotEmpty()
-  @MaxLength(128)
+  @MaxLength(30)
   @Matches(VISIBLE_NAME)
   name?: string;
 
@@ -96,7 +96,7 @@ export class AdminCompanyNameRequestDto {
   @Transform(normalizeName)
   @IsString()
   @IsNotEmpty()
-  @MaxLength(128)
+  @MaxLength(30)
   @Matches(VISIBLE_NAME)
   name: string;
 }
