@@ -150,8 +150,9 @@ describe("어드민 커피챗 요청 관리", () => {
       const studentSession = await signupStudent(ctx);
       const graduatedId = await graduatedIdOf(studentSession, "필터현업");
       const requested = await sendRequest(studentSession, graduatedId);
-      const viewed = await sendRequest(studentSession, graduatedId);
-      const shared = await sendRequest(studentSession, graduatedId);
+      // 같은 학생은 같은 현업자에게 7일 안에 다시 요청할 수 없어 학생을 나눔
+      const viewed = await sendRequest(await signupStudent(ctx), graduatedId);
+      const shared = await sendRequest(await signupStudent(ctx), graduatedId);
       await view(graduatedSession, viewed);
       await view(graduatedSession, shared);
       await shareContact(graduatedSession, shared);

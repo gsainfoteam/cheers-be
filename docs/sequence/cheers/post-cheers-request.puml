@@ -9,7 +9,7 @@ autonumber
 hide footbox
 
 title POST /api/v1/cheers/request
-caption CRB-37 · CRB-75 · 재학생 → 현업자 커피챗 요청 저장 + 현업자 연락 설정으로 비동기 알림 (실패한 채널은 스케줄러가 재시도)
+caption CRB-37 · CRB-75 · CRB-109 · 재학생 → 현업자 커피챗 요청 저장 + 현업자 연락 설정으로 비동기 알림 (실패한 채널은 스케줄러가 재시도)
 
 actor Client
 participant "UserGuard\n+ UserTypeGuard" as Guard
@@ -58,12 +58,24 @@ group transaction (DatabaseService.db.transaction)
     Service -[#red]-> Client: 409 Graduated does not accept coffee chat requests
   end
 
+  Service -> CoffeeChatRequestRepository: lockAndFindLatestCreatedAt(studentPk, graduatedPk, tx)
+  CoffeeChatRequestRepository -> PostgreSQL: SELECT pg_advisory_xact_lock(hashtextextended(student_pk || graduated_pk, 0));\nSELECT max(created_at) FROM coffee_chat_request\nWHERE student_pk = ? AND graduated_pk = ?
+  note right
+    CRB-109: 같은 (재학생, 현업자) 쌍의 동시 요청(더블 클릭)을 트랜잭션 끝까지 직렬화.
+    락은 커밋 · 롤백 때 자동 해제. 스키마 · 인덱스 변경 없음
+  end note
+  CoffeeChatRequestRepository --> Service: latestCreatedAt | null
+  alt latestCreatedAt + 7일 > now (상태 무관, 연락처 공유 여부와도 무관)
+    Service -[#red]-> Client: 409 Coffee chat request already sent recently\n{ statusCode, message, retry_available_at = latestCreatedAt + 7일 (ISO 8601) }
+    note right: 정책: 같은 재학생이 같은 현업자에게 신청 시점부터 7일간 재신청 제한.\n하루 신청 횟수 제한은 두지 않음
+  end
+
   Service -> CoffeeChatRequestRepository: insert({ graduatedPk, studentPk,\nstudentProfilePk: latest.profile.pk, message }, tx)
   CoffeeChatRequestRepository -> PostgreSQL: INSERT coffee_chat_request RETURNING *
   note right
     요청 당시의 재학생 정보 버전을 저장.
     복합 FK (student_profile_pk, student_pk) → 본인 버전만 들어감.
-    같은 현업자에게 여러 번 요청 가능 (중복 검사 없음)
+    7일이 지나면 같은 현업자에게 다시 요청 가능
   end note
   CoffeeChatRequestRepository --> Service: request
 end

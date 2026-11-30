@@ -1,5 +1,15 @@
 import { Injectable } from "@nestjs/common";
-import { and, count, desc, eq, isNotNull, isNull, sql } from "drizzle-orm";
+import {
+  and,
+  count,
+  desc,
+  eq,
+  inArray,
+  isNotNull,
+  isNull,
+  max,
+  sql,
+} from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import { randomUUID } from "node:crypto";
 import { DatabaseService } from "@src/database/database.service";
@@ -163,6 +173,64 @@ const sentRequestColumns = {
 @Injectable()
 export class CoffeeChatRequestRepository {
   constructor(private readonly dbService: DatabaseService) {}
+
+  /*
+  SELECT pg_advisory_xact_lock(hashtextextended(?1 || ?2, 0));
+  SELECT max(created_at) FROM coffee_chat_request WHERE student_pk = ?1 AND graduated_pk = ?2;
+   */
+  // CRB-109: (재학생, 현업자) 쌍으로 트랜잭션 락을 걸어 동시 요청을 직렬화한 뒤 가장 최근 요청 시각을 돌려줌
+  async lockAndFindLatestCreatedAt(
+    studentPk: string,
+    graduatedPk: string,
+    tx: TxType,
+  ): Promise<Date | null> {
+    await tx.execute(
+      sql`SELECT pg_advisory_xact_lock(hashtextextended(${studentPk} || ${graduatedPk}, 0))`,
+    );
+    const [row] = await tx
+      .select({ latest: max(coffeeChatRequest.createdAt) })
+      .from(coffeeChatRequest)
+      .where(
+        and(
+          eq(coffeeChatRequest.studentPk, studentPk),
+          eq(coffeeChatRequest.graduatedPk, graduatedPk),
+        ),
+      );
+    return row?.latest ?? null;
+  }
+
+  /*
+  SELECT r.graduated_pk, max(r.created_at) FROM coffee_chat_request r
+  JOIN student s ON s.pk = r.student_pk AND s.user_pk = ?1
+  WHERE r.graduated_pk IN (?2...) GROUP BY r.graduated_pk;
+   */
+  // 목록용: 해당 재학생이 현업자별로 가장 최근에 요청한 시각. 재학생이 아니면 빈 Map
+  async findLatestCreatedAtByGraduated(
+    userPk: string,
+    graduatedPks: string[],
+  ): Promise<Map<string, Date>> {
+    if (graduatedPks.length === 0) return new Map();
+    const rows = await this.dbService.db
+      .select({
+        graduatedPk: coffeeChatRequest.graduatedPk,
+        latest: max(coffeeChatRequest.createdAt),
+      })
+      .from(coffeeChatRequest)
+      .innerJoin(
+        student,
+        and(
+          eq(student.pk, coffeeChatRequest.studentPk),
+          eq(student.userPk, userPk),
+        ),
+      )
+      .where(inArray(coffeeChatRequest.graduatedPk, graduatedPks))
+      .groupBy(coffeeChatRequest.graduatedPk);
+    return new Map(
+      rows.flatMap((r) =>
+        r.latest ? [[r.graduatedPk, r.latest] as const] : [],
+      ),
+    );
+  }
 
   /*
   INSERT INTO coffee_chat_request (pk, graduated_pk, student_pk, student_profile_pk, message)

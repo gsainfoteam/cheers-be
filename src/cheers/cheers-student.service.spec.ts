@@ -4,6 +4,7 @@ import {
   NotFoundException,
 } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
+import { UserContext } from "@src/auth/context/user-context";
 import { DatabaseService } from "@src/database/database.service";
 import {
   CoffeeChatRequestRepository,
@@ -114,6 +115,8 @@ describe("CheersStudentService", () => {
   };
   const coffeeChatRequestRepository = {
     insert: jest.fn(),
+    lockAndFindLatestCreatedAt: jest.fn(),
+    findLatestCreatedAtByGraduated: jest.fn(),
     findSentPage: jest.fn(),
     findSentByPk: jest.fn(),
     markStudentViewed: jest.fn(),
@@ -158,6 +161,12 @@ describe("CheersStudentService", () => {
   beforeEach(() => {
     jest.clearAllMocks();
     events.length = 0;
+    coffeeChatRequestRepository.lockAndFindLatestCreatedAt.mockResolvedValue(
+      null,
+    );
+    coffeeChatRequestRepository.findLatestCreatedAtByGraduated.mockResolvedValue(
+      new Map(),
+    );
   });
 
   describe("constructor", () => {
@@ -205,6 +214,7 @@ describe("CheersStudentService", () => {
           page: 3,
           size: 20,
         }),
+        { userPk } as UserContext,
       );
 
       expect(graduatedCardRepository.findPage).toHaveBeenCalledWith(
@@ -227,6 +237,7 @@ describe("CheersStudentService", () => {
             links: ["https://www.linkedin.com/in/chulsoo"],
             last_active_at: "2026-10-24T09:12:33.000Z",
             can_request: false,
+            retry_available_at: null,
           },
         ],
         page: 3,
@@ -247,12 +258,37 @@ describe("CheersStudentService", () => {
 
       const result = await createService().getGraduatedList(
         query(GraduatedListQueryDto, {}),
+        { userPk } as UserContext,
       );
 
       expect(fileService.getPresignedUrls).toHaveBeenCalledWith([logo, logo]);
       expect(result.items.map((item) => item.company_logo_url)).toEqual([
         `https://s3/${logo}`,
         `https://s3/${logo}`,
+      ]);
+    });
+
+    it("returns retry_available_at only while the 7 day limit is active", async () => {
+      jest.useFakeTimers({ now: new Date("2026-10-30T12:00:00.000Z") });
+      graduatedCardRepository.findPage.mockResolvedValue({
+        rows: [card, { ...card, graduatedPk: "expired" }],
+        total: 2,
+      });
+      coffeeChatRequestRepository.findLatestCreatedAtByGraduated.mockResolvedValue(
+        new Map([
+          [graduatedPk, createdAt],
+          ["expired", new Date("2026-10-20T12:00:00.000Z")],
+        ]),
+      );
+
+      const result = await createService().getGraduatedList(
+        query(GraduatedListQueryDto, {}),
+        { userPk } as UserContext,
+      );
+
+      expect(result.items.map((item) => item.retry_available_at)).toEqual([
+        "2026-11-01T12:00:00.000Z",
+        null,
       ]);
     });
 
@@ -266,6 +302,7 @@ describe("CheersStudentService", () => {
         jest.useFakeTimers({ now: new Date(iso) });
         await service.getGraduatedList(
           query(GraduatedListQueryDto, { sort: "random" }),
+          { userPk } as UserContext,
         );
         return graduatedCardRepository.findPage.mock.lastCall[0].seed;
       };
@@ -392,6 +429,37 @@ describe("CheersStudentService", () => {
         ForbiddenException,
       );
       expect(coffeeChatRequestRepository.insert).not.toHaveBeenCalled();
+    });
+
+    it("rejects with 409 and retry_available_at within 7 days of the last request", async () => {
+      jest.useFakeTimers({ now: new Date("2026-10-30T12:00:00.000Z") });
+      coffeeChatRequestRepository.lockAndFindLatestCreatedAt.mockResolvedValue(
+        createdAt,
+      );
+
+      const error = await createService()
+        .createRequest(userPk, req)
+        .catch((e: unknown) => e);
+
+      expect(error).toBeInstanceOf(ConflictException);
+      expect((error as ConflictException).getResponse()).toMatchObject({
+        retry_available_at: "2026-11-01T12:00:00.000Z",
+      });
+      expect(coffeeChatRequestRepository.insert).not.toHaveBeenCalled();
+      expect(notificationService.notifyAsync).not.toHaveBeenCalled();
+      jest.useRealTimers();
+    });
+
+    it("allows a request once 7 days have passed", async () => {
+      jest.useFakeTimers({ now: new Date("2026-11-01T12:00:00.000Z") });
+      coffeeChatRequestRepository.lockAndFindLatestCreatedAt.mockResolvedValue(
+        createdAt,
+      );
+
+      await createService().createRequest(userPk, req);
+
+      expect(coffeeChatRequestRepository.insert).toHaveBeenCalled();
+      jest.useRealTimers();
     });
 
     it("rejects with 404 when the graduated is not visible", async () => {

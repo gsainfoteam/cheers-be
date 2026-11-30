@@ -26,4 +26,6 @@ export class CheersCardDto {
   last_active_at: string;
   /** 연락 설정이 "희망하지 않음"이면 false */
   can_request: boolean;
+  /** 같은 현업자에게 다시 요청할 수 있는 시각(ISO 8601). 최근 7일 안에 요청한 적이 없거나 현업자가 조회하면 null */
+  retry_available_at: string | null;
 }
