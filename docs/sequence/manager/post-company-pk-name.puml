@@ -26,7 +26,7 @@ ref over Client, Guard: ManagerGuard — flow/manager-guards.puml\n401 Missing a
 Guard -> Pipe: 통과
 alt pk 가 1~2147483647 정수가 아님
   Pipe -[#red]-> Client: 400 pk must be a positive integer.
-else name 이 trim 후 비었거나 128자 초과 · 보이지 않는 문자만
+else name 이 trim 후 비었거나 30자 초과 · 보이지 않는 문자만
   Pipe -[#red]-> Client: 400 (class-validator 메시지)
 end
 Pipe -> Controller: addName(pk, req, manager)
