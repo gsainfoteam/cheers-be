@@ -23,7 +23,7 @@ database PostgreSQL
 Client -> Guard: POST /api/manager/v1/company\nAuthorization: Bearer <manager token>\n{ name, names? }
 ref over Client, Guard: ManagerGuard — flow/manager-guards.puml\n401 Missing access token / Token expired / Invalid token / Manager not found
 Guard -> Pipe: 통과
-alt body 검증 실패 (name · names 각 항목이 trim 후 비었거나 30자 초과, names 50개 초과)
+alt body 검증 실패 (name 이 trim 후 비었거나 30자 초과, names 각 항목이 trim 후 비었거나 60자 초과, names 50개 초과)
   Pipe -[#red]-> Client: 400 (class-validator 메시지)
 end
 note right of Pipe: 예: { name: "Microsoft", names: ["마이크로소프트", "마소", "MS", "(주) Microsoft"] }
