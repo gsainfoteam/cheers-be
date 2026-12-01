@@ -351,7 +351,7 @@ export function CompaniesPage() {
                           <input
                             required
                             autoFocus
-                            maxLength={30}
+                            maxLength={60}
                             value={addingName.name}
                             aria-label={`${company.name}에 추가할 표기`}
                             onChange={(e) => {
