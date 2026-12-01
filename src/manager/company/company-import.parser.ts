@@ -77,13 +77,15 @@ export function toImportRows(cells: unknown[][]): ImportRow[] {
       const name = toCompanyDisplayName(value);
       if (!name) return;
       const normalizedName = normalizeCompanyName(name);
+      // 첫 열은 회사 대표명(30자), 나머지 열은 별칭(60자)
+      const max = column === 0 ? 30 : 60;
       if (
-        [...name].length > 30 ||
-        [...normalizedName].length > 30 ||
+        [...name].length > max ||
+        [...normalizedName].length > max ||
         !VISIBLE_NAME.test(name)
       ) {
         errors.push(
-          `${column + 1}열: 이름은 제어 문자 없이 30자 이내여야 합니다.`,
+          `${column + 1}열: 이름은 제어 문자 없이 ${max}자 이내여야 합니다.`,
         );
         return;
       }

@@ -71,7 +71,7 @@ export class CreateAdminCompanyRequestDto {
   @ArrayMaxSize(50)
   @IsString({ each: true })
   @IsNotEmpty({ each: true })
-  @MaxLength(30, { each: true })
+  @MaxLength(60, { each: true })
   @Matches(VISIBLE_NAME, { each: true })
   names?: string[];
 }
@@ -96,7 +96,7 @@ export class AdminCompanyNameRequestDto {
   @Transform(normalizeName)
   @IsString()
   @IsNotEmpty()
-  @MaxLength(30)
+  @MaxLength(60)
   @Matches(VISIBLE_NAME)
   name: string;
 }

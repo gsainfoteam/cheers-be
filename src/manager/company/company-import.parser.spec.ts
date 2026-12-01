@@ -33,6 +33,19 @@ describe("회사 일괄 등록 파서", () => {
     ).toHaveLength(1);
   });
 
+  it("대표명은 30자, 별칭은 60자까지 허용", () => {
+    const rows = toImportRows([
+      ["company name", "alias1"],
+      ["a".repeat(30), "b".repeat(60)],
+      ["a".repeat(31), "b".repeat(61)],
+    ]);
+    expect(rows[0].errors).toEqual([]);
+    expect(rows[1].errors).toEqual([
+      "1열: 이름은 제어 문자 없이 30자 이내여야 합니다.",
+      "2열: 이름은 제어 문자 없이 60자 이내여야 합니다.",
+    ]);
+  });
+
   it("xlsx 첫 시트를 읽고 숫자 · 수식은 행 오류로 표시", async () => {
     const book = new Workbook();
     book.addWorksheet("회사").addRows([
