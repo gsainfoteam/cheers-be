@@ -1,10 +1,10 @@
-node_modules
-dist
+**/node_modules
+**/dist
 coverage
 .git
 .github
 .gitignore
-.env*
+**/.env*
 .DS_Store
 .idea
 Dockerfile
@@ -13,5 +13,3 @@ docker-compose.yml
 README.md
 test
 **/*.spec.ts
-logs
-*.log

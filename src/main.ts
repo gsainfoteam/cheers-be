@@ -1,11 +1,14 @@
+import {
+  initializeMetrics,
+  MetricsInterceptor,
+} from "@gsainfoteam/nest-observability";
 import { NestFactory } from "@nestjs/core";
 import { AppModule } from "./app.module";
-import { ValidationPipe } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
-import { AllExceptionsFilter } from "./global/filters/all-exception.filter";
+import { configureApp } from "@src/global/app.config";
 import { LoggerService } from "@src/global/logger/logger.service";
-import { HttpLoggingInterceptor } from "@src/global/interceptors/http-logging.interceptor";
-import { SlackService } from "nestjs-slack";
+import { setupSwagger } from "@src/global/swagger/swagger.config";
+import { Logger } from "@nestjs/common";
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
@@ -13,23 +16,28 @@ async function bootstrap() {
   const loggerService: LoggerService = app.get(LoggerService);
   app.useLogger(loggerService);
 
-  const slackService: SlackService = app.get(SlackService);
   const configService: ConfigService = app.get(ConfigService);
 
-  app.useGlobalPipes(
-    new ValidationPipe({
-      transform: true,
-      transformOptions: {
-        enableImplicitConversion: false, // 암시적 타입 변환 비활성화
-      },
-    }),
-  );
+  app.useGlobalInterceptors(new MetricsInterceptor());
+  configureApp(app);
 
-  app.useGlobalInterceptors(new HttpLoggingInterceptor());
-  app.useGlobalFilters(new AllExceptionsFilter(slackService));
+  setupSwagger(app, configService);
 
   app.enableShutdownHooks();
 
   await app.listen(configService.get<number>("PORT") ?? 3000);
 }
-bootstrap();
+
+const bootstrapWithOTEL = async () => {
+  const logger = new Logger("Bootstrap");
+  try {
+    const serviceName = process.env.OTEL_SERVICE_NAME ?? "cheers-be";
+    initializeMetrics(serviceName);
+    await bootstrap();
+  } catch (error) {
+    logger.error("Failed to bootstrap application", error);
+    process.exit(1);
+  }
+};
+
+void bootstrapWithOTEL();

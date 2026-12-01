@@ -1,0 +1,967 @@
+:root {
+  color-scheme: light;
+  --primary: #2f6fed;
+  --primary-pressed: #2358c4;
+  --primary-light: #eef3fe;
+  --danger: #c62828;
+  --text: #252525;
+  --text-secondary: #5f5f5f;
+  --text-muted: #8a8a8a;
+  --border: #e4e4e4;
+  --surface: #ffffff;
+  --background: #f7f7f7;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--text);
+  font-family:
+    -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR",
+    "Segoe UI", sans-serif;
+}
+
+.login-screen {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.login-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 40px;
+  text-align: center;
+  width: 100%;
+  max-width: 400px;
+}
+
+.login-card h1 {
+  margin: 0 0 8px;
+  font-size: 20px;
+}
+
+.login-card p {
+  margin: 0 0 24px;
+  color: var(--text-secondary);
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: var(--primary);
+  color: #ffffff;
+  padding: 10px 18px;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.button:hover {
+  background: var(--primary-pressed);
+}
+
+.button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.button.secondary {
+  background: var(--surface);
+  color: var(--text-secondary);
+  border-color: var(--border);
+}
+
+.button.secondary:hover {
+  background: var(--background);
+}
+
+.button.danger {
+  background: var(--danger);
+}
+
+.button.small {
+  padding: 6px 12px;
+  font-size: 14px;
+}
+
+.app-shell {
+  display: flex;
+  min-height: 100vh;
+}
+
+.sidebar {
+  width: 220px;
+  flex-shrink: 0;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  padding: 20px 12px;
+  display: flex;
+  flex-direction: column;
+}
+
+.sidebar-title {
+  font-weight: 700;
+  font-size: 18px;
+  padding: 0 8px 20px;
+}
+
+.sidebar-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+}
+
+.sidebar-nav a {
+  padding: 10px 12px;
+  border-radius: 8px;
+  color: var(--text-secondary);
+  text-decoration: none;
+}
+
+.sidebar-nav a:hover {
+  background: var(--background);
+}
+
+.sidebar-nav a.active {
+  background: var(--primary-light);
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.main {
+  flex: 1;
+  min-width: 0;
+  padding: 28px 32px;
+}
+
+.page-header h2 {
+  margin: 0 0 20px;
+  font-size: 20px;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 20px;
+  overflow-x: auto;
+}
+
+.card p {
+  margin: 0;
+}
+
+.placeholder {
+  color: var(--text-muted);
+}
+
+.error-text {
+  color: var(--danger);
+  font-size: 14px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+th,
+td {
+  text-align: left;
+  padding: 10px 8px;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+th {
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+
+input,
+select {
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+}
+
+.inline-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+/* 기본 화살표는 오른쪽 가장자리에 붙어 보이므로 직접 그려 안쪽 여백을 줌 */
+.inline-form select {
+  appearance: none;
+  padding-right: 32px;
+  background: var(--surface)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5' fill='none' stroke='%238a8a8a' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+    no-repeat right 12px center;
+}
+
+.row-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.add-name-notice {
+  flex-basis: 100%;
+  margin: 8px 0 0;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+.company-logo {
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+}
+
+.company-search {
+  margin-bottom: 16px;
+}
+
+.company-search input {
+  width: 100%;
+  max-width: 480px;
+}
+
+.company-search-results {
+  max-width: 480px;
+  margin: 4px 0 0;
+  padding: 4px 0;
+  list-style: none;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.company-search-results li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+}
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--primary-light);
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+.tag-remove {
+  border: none;
+  background: none;
+  padding: 0;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.table-scroll {
+  overflow-x: auto;
+}
+
+.row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 16px;
+  font-size: 14px;
+}
+
+.detail-list {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 8px 16px;
+  margin: 0;
+  font-size: 14px;
+}
+
+.detail-list dt {
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+
+.detail-list dd {
+  margin: 0;
+}
+
+/* 회원 상세처럼 제목 + 카드가 여러 개 이어지는 화면. 구역 사이를 띄우고 카드 안 요소 사이도 띄움 */
+.detail-section {
+  margin-top: 32px;
+}
+
+.detail-section > .page-header h2 {
+  margin-bottom: 12px;
+  font-size: 18px;
+}
+
+.detail-section .card > * + * {
+  margin-top: 16px;
+}
+
+.pk-short {
+  font-size: 12px;
+}
+
+.pre-wrap {
+  white-space: pre-wrap;
+}
+
+.business-card-viewer {
+  margin-bottom: 16px;
+}
+
+.business-card-viewer-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.business-card-viewer img {
+  display: block;
+  max-width: 100%;
+  max-height: 480px;
+  margin-bottom: 12px;
+}
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(0, 0, 0, 0.4);
+}
+
+.modal {
+  width: 100%;
+  max-width: 480px;
+  border-radius: 12px;
+  background: var(--surface);
+  padding: 24px;
+}
+
+.modal h3 {
+  margin: 0 0 16px;
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+@media (max-width: 720px) {
+  .app-shell {
+    flex-direction: column;
+  }
+
+  .sidebar {
+    width: 100%;
+    border-right: none;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .sidebar-nav {
+    flex-direction: row;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+
+  .main {
+    padding: 20px 16px;
+  }
+}
+
+.company-import {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.company-import h3 {
+  margin: 0;
+  font-size: 16px;
+}
+
+.company-import input[type="file"] {
+  max-width: 100%;
+}
+
+.company-import td {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  min-width: 80px;
+}
+
+.company-import td ul {
+  margin: 0;
+  padding-left: 16px;
+}
+
+.import-caption {
+  text-align: left;
+  margin-bottom: 8px;
+  color: var(--text-secondary);
+}
+
+.import-action-create,
+.import-action-merge {
+  color: var(--primary);
+}
+
+.import-action-skip {
+  background: var(--background);
+}
+
+.import-action-error {
+  color: var(--danger);
+  background: #fff0f0;
+}
+
+.diff-table {
+  width: 100%;
+  font-size: 13px;
+}
+
+.diff-table pre {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: inherit;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.diff-changed td {
+  background: rgba(255, 196, 0, 0.14);
+}
+
+.status-card {
+  margin-bottom: 32px;
+}
+
+.status-card .placeholder {
+  margin-bottom: 12px;
+}
+
+.template-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-width: 720px;
+  margin-bottom: 20px;
+}
+
+.template-form h3 {
+  margin: 0;
+  font-size: 16px;
+}
+
+.template-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.template-form input,
+.template-form textarea {
+  width: 100%;
+  box-sizing: border-box;
+  font: inherit;
+  font-weight: 400;
+}
+
+.template-form textarea {
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 14px;
+  resize: vertical;
+}
+
+.template-form .button {
+  align-self: flex-start;
+}
+
+.section-title {
+  margin: 0 0 12px;
+  font-size: 20px;
+}
+
+.balance {
+  margin-bottom: 20px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--border);
+}
+
+.balance-main {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 16px;
+}
+
+.balance-main strong {
+  font-size: 28px;
+}
+
+.balance-label {
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.balance-others {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 10px;
+}
+
+.balance-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.balance-item strong {
+  font-size: 16px;
+  color: var(--text);
+}
+
+/* ── 회사 사원증 미리보기 (CRB-89) ──────────────────────────────────
+   cheers-fe src/components/employee-badge.tsx · brand-cat.tsx 의 Tailwind 클래스를
+   값 그대로 옮김. --u 는 시안 1px(카드 폭 170.5 기준). 프론트엔드 카드가 바뀌면 같이 고침 */
+
+.modal.wide {
+  max-width: 640px;
+}
+
+.badge-preview-list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 24px;
+  padding: 16px 0;
+}
+
+.badge-preview-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 13px;
+}
+
+.employee-badge-container {
+  container-type: inline-size;
+  width: 100%;
+}
+
+.employee-badge {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  aspect-ratio: 53.98 / 85.6;
+  overflow: clip;
+  border: calc(0.8 * var(--u)) solid #e8ddcf;
+  border-radius: calc(7.104 * var(--u));
+  background: #ffffff;
+  box-shadow:
+    0 12px 24px -8px rgb(41 28 18 / 0.102),
+    0 2px 3px 0 rgb(41 28 18 / 0.071);
+  color: #22201c;
+  font-family:
+    "Noto Sans KR Variable", "Apple SD Gothic Neo", "Malgun Gothic",
+    "맑은 고딕", system-ui, sans-serif;
+  line-height: 1.5;
+  text-align: left;
+}
+
+.employee-badge p {
+  margin: 0;
+}
+
+.employee-badge img {
+  display: block;
+}
+
+.employee-badge-company {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: calc(6 * var(--u));
+  min-height: calc(93.538 * var(--u));
+  padding: calc(26 * var(--u)) calc(16 * var(--u)) 0;
+}
+
+.employee-badge-logo {
+  width: calc(69.858 * var(--u));
+  height: calc(24.865 * var(--u));
+  object-fit: contain;
+}
+
+/* 고양이만 회사명과 같은 왼쪽 선에 붙임 */
+.employee-badge-logo-cat {
+  object-position: left;
+}
+
+.employee-badge-company-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  color: #685e52;
+  line-height: 18px;
+  letter-spacing: -0.3px;
+}
+
+.employee-badge-company-name {
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.employee-badge-department {
+  font-size: 10px;
+  font-weight: 350;
+}
+
+.employee-badge-identity {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: calc(6 * var(--u));
+  width: 100%;
+  padding: calc(6 * var(--u)) calc(16 * var(--u)) calc(12 * var(--u));
+}
+
+.employee-badge-name {
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 28px;
+  letter-spacing: -0.7px;
+}
+
+.employee-badge-role {
+  min-height: 44px;
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: -0.4px;
+  white-space: pre-line;
+}
+
+.employee-badge-meta {
+  min-height: 20px;
+  color: #685e52;
+  font-size: 12px;
+  line-height: 18px;
+  letter-spacing: -0.4px;
+  white-space: pre-wrap;
+}
+
+/* 카드 폭 220px 이상(데스크톱 목록 288)에서는 글자만 따로 큼 */
+@container (min-width: 220px) {
+  .employee-badge-company-text {
+    gap: 4px;
+    line-height: 20px;
+    letter-spacing: normal;
+  }
+
+  .employee-badge-company-name {
+    font-size: 13px;
+  }
+
+  .employee-badge-department {
+    font-size: 13px;
+    font-weight: 400;
+  }
+
+  .employee-badge-name {
+    font-size: 30px;
+    line-height: 40px;
+    letter-spacing: -1.2px;
+  }
+
+  .employee-badge-role {
+    min-height: 48px;
+    font-size: 17px;
+    font-weight: 500;
+    line-height: 25px;
+    letter-spacing: normal;
+  }
+
+  .employee-badge-meta {
+    font-size: 13px;
+    line-height: 20px;
+    letter-spacing: normal;
+  }
+}
+
+.employee-badge-ribbon {
+  position: relative;
+  width: 100%;
+  height: calc(42.625 * var(--u));
+  margin-top: auto;
+  overflow: clip;
+  background: #ff9447;
+}
+
+.employee-badge-ribbon-image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.employee-badge-wordmark {
+  position: absolute;
+  top: calc(7.1 * var(--u));
+  left: calc(14.21 * var(--u));
+  font-family:
+    "Geist", "Noto Sans KR Variable", "Apple SD Gothic Neo", "Malgun Gothic",
+    "맑은 고딕", system-ui, sans-serif;
+  font-size: calc(13.024 * var(--u));
+  font-weight: 700;
+  line-height: calc(15.392 * var(--u));
+  letter-spacing: calc(-1.2 * var(--u));
+}
+
+.employee-badge-micro {
+  position: absolute;
+  top: calc(25.46 * var(--u));
+  left: calc(14.8 * var(--u));
+  font-family: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: calc(4.736 * var(--u));
+  line-height: calc(7.104 * var(--u));
+  letter-spacing: calc(0.592 * var(--u));
+}
+
+/* 띠의 인장. 프론트엔드 BrandCat(340×290 틀)과 같은 두 겹 */
+.brand-cat {
+  display: block;
+  aspect-ratio: 340 / 290;
+  pointer-events: none;
+}
+
+.employee-badge-seal {
+  position: absolute;
+  top: 50%;
+  left: calc(127.12 * var(--u));
+  width: calc(31.827 * var(--u));
+  transform: translateY(-50%);
+}
+
+.brand-cat-shadow {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 98.38%;
+  height: 87.99%;
+  transform: translate(-50%, -50%);
+}
+
+.brand-cat-shadow-inset {
+  position: absolute;
+  inset: -6.66% -6.88% -9.01% -5.08%;
+}
+
+.brand-cat-shadow-inset img {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+}
+
+.brand-cat-image {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 99.83%;
+  height: 100%;
+  max-width: none;
+  transform: translate(-50%, -50%);
+}
+
+.employee-badge-slot {
+  position: absolute;
+  top: calc(6.3 * var(--u));
+  left: calc(72.61 * var(--u));
+  width: calc(23.681 * var(--u));
+  height: calc(2.96 * var(--u));
+  border: calc(0.6 * var(--u)) solid #e8ddcf;
+  border-radius: calc(1.48 * var(--u));
+  background: #f8f0e5;
+}
+
+.dashboard-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.dashboard-section {
+  margin-bottom: 16px;
+}
+
+.dashboard-section h3 {
+  margin: 0 0 14px;
+  font-size: 16px;
+}
+
+.dashboard-section h4 {
+  margin: 16px 0 8px;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.dashboard-hint {
+  margin-left: 8px;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--text-muted);
+}
+
+.dashboard-note {
+  margin-top: 12px;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.dashboard-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.dashboard-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 13px;
+  color: var(--text-secondary);
+  text-decoration: none;
+}
+
+.dashboard-stat strong {
+  font-size: 22px;
+  color: var(--text);
+}
+
+.dashboard-stat small {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.dashboard-stat-link:hover {
+  border-color: var(--primary);
+  background: var(--primary-light);
+}
+
+.dashboard-stat-warn strong {
+  color: var(--danger);
+}
+
+.dashboard-columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 20px;
+}
+
+.dashboard-bars {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.dashboard-bars li {
+  display: grid;
+  grid-template-columns: minmax(70px, 140px) 1fr 40px;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.dashboard-bar-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dashboard-bar-track {
+  height: 10px;
+  border-radius: 5px;
+  background: var(--primary-light);
+  overflow: hidden;
+}
+
+.dashboard-bar-fill {
+  display: block;
+  height: 100%;
+  background: var(--primary);
+}
+
+.dashboard-bar-value {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.dashboard-chart {
+  width: 100%;
+  height: 260px;
+}

@@ -1,0 +1,188 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1792918907649,
+      "tag": "0000_init",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1792928806825,
+      "tag": "0001_seed_school_department",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1792975840269,
+      "tag": "0002_withdraw_grace_period",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1793021921267,
+      "tag": "0003_hash_verification_code",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1793029087465,
+      "tag": "0004_insert_data",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1793371230012,
+      "tag": "0005_clear_pending_user_name",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1793372954435,
+      "tag": "0006_jwt_signing_key",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1793373331646,
+      "tag": "0007_student_email_send_log",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1793384948965,
+      "tag": "0008_interest",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1793430961896,
+      "tag": "0009_admin_account",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1793433351698,
+      "tag": "0010_admin_access_log",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1793516150583,
+      "tag": "0011_interest_pk_identity",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1793516694270,
+      "tag": "0012_school_email_domain_department_active",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1793698790719,
+      "tag": "0013_admin_access_dev_user_hard_delete",
+      "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1793944495739,
+      "tag": "0014_company_alias",
+      "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "7",
+      "when": 1793948225097,
+      "tag": "0015_drop_graduated_profile_company",
+      "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1793988379410,
+      "tag": "0016_notification_log_retry",
+      "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1794112923703,
+      "tag": "0017_notification_log_delivery",
+      "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1794580083270,
+      "tag": "0018_admin_audit_log",
+      "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1794642149924,
+      "tag": "0019_perfect_husk",
+      "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1794671246155,
+      "tag": "0020_alimtalk_template_aligo_alert",
+      "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1794733599760,
+      "tag": "0021_smart_guardsmen",
+      "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1794734523669,
+      "tag": "0022_damp_obadiah_stane",
+      "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1794748081923,
+      "tag": "0023_volatile_star_brand",
+      "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1794980093701,
+      "tag": "0024_support_gist_email_domain",
+      "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1795581946622,
+      "tag": "0025_remove_coffee_chat_accepted_at",
+      "breakpoints": true
+    }
+  ]
+}

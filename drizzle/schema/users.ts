@@ -1,51 +1,88 @@
+import { sql, relations } from "drizzle-orm";
 import {
   boolean,
-  pgEnum,
+  index,
   pgTable,
   timestamp,
-  unique,
   uuid,
   varchar,
 } from "drizzle-orm/pg-core";
-
-export const oauthProvider = pgEnum("oauth_provider", ["google", "apple"]);
+import { userStatus, userType } from "./enums";
+import { userOauthAccount } from "./user-oauth-account";
+import { refreshToken } from "./refresh-token";
+import { userConsent } from "./user-consent";
+import { student } from "./student";
+import { graduated } from "./graduated";
+import { coffeeChatContact } from "./coffee-chat-contact";
+import { studentEmailSendLog } from "./student-email-send-log";
 
 /*
-CREATE TYPE "oauth_provider" AS ENUM ('google', 'apple');
-
 CREATE TABLE "users" (
-    "pk"            uuid                     NOT NULL,
-    "is_deleted"    boolean                  NOT NULL,
-    "provider"      oauth_provider           NOT NULL,
-    "provider_sub"  varchar(255)             NOT NULL,
-    "email"         varchar(255)             NULL,
-    "name"          varchar(64)              NULL,
-    "created_at"    timestamp with time zone NOT NULL DEFAULT NOW(),
-    "updated_at"    timestamp with time zone NOT NULL DEFAULT NOW(),
-    UNIQUE ("provider", "provider_sub")
+    "pk"             uuid                     NOT NULL,
+    "is_deleted"     boolean                  NOT NULL DEFAULT FALSE,
+    "status"         user_status              NOT NULL DEFAULT 'pending',
+    "type"           user_type                NOT NULL,
+    "created_at"     timestamp with time zone NOT NULL DEFAULT NOW(),
+    "updated_at"     timestamp with time zone NOT NULL DEFAULT NOW(),
+    "last_active_at" timestamp with time zone NOT NULL DEFAULT NOW(),
+    "name"           varchar(64)              NULL,
+    "email"          varchar(255)             NULL,
+    "picture_url"    varchar(2048)            NULL,
+    "withdraw_requested_at" timestamp with time zone NULL
 );
+CREATE INDEX ON "users" ("created_at") WHERE "status" = 'pending';
+CREATE INDEX ON "users" ("withdraw_requested_at")
+  WHERE "withdraw_requested_at" IS NOT NULL AND "is_deleted" = false;
 */
 export const users = pgTable(
   "users",
   {
     pk: uuid("pk").primaryKey().notNull(),
-    isDeleted: boolean("is_deleted").notNull(),
-    provider: oauthProvider("provider").notNull(),
-    providerSub: varchar("provider_sub", { length: 255 }).notNull(),
-    // Apple 은 이메일을 숨기거나 최초 로그인 이후 제공하지 않을 수 있음
-    email: varchar("email", { length: 255 }),
-    name: varchar("name", { length: 64 }),
+    isDeleted: boolean("is_deleted").notNull().default(false),
+    status: userStatus("status").notNull().default("pending"),
+    // OAuth 로그인 요청에서 받음
+    type: userType("type").notNull(),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
       .defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true })
       .notNull()
       .defaultNow(),
+    // 로그인 · 토큰 갱신 · 내 정보 조회 때 갱신
+    lastActiveAt: timestamp("last_active_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    // 추가 정보 입력에서 사용자에게 한 번 받음 (OAuth 이름은 쓰지 않음). 이후 수정 불가
+    name: varchar("name", { length: 64 }),
+    email: varchar("email", { length: 255 }),
+    // 구글 로그인 때 받은 프로필 이미지 URL (구글 URL 그대로). 재로그인 때 받으면 갱신, 탈퇴 purge 때 제거
+    pictureUrl: varchar("picture_url", { length: 2048 }),
+    // 기존 탈퇴 요청 시각. active는 CRB-98부터 요청 안에서 즉시 삭제되고,
+    // pending의 기존 요청만 1일 유예 후 스케줄러가 처리하며 재로그인하면 null로 되돌림
+    withdrawRequestedAt: timestamp("withdraw_requested_at", {
+      withTimezone: true,
+    }),
   },
   (table) => [
-    unique("users_provider_provider_sub_unique").on(
-      table.provider,
-      table.providerSub,
-    ),
+    // 가입 미완료 계정 정리 스케줄러용 (pending 행만 들어감)
+    index("users_pending_created_at_idx")
+      .on(table.createdAt)
+      .where(sql`${table.status} = 'pending'`),
+    // 탈퇴 유예기간 만료 스케줄러용 (탈퇴 요청 후 아직 삭제 전인 행만 들어감)
+    index("users_withdraw_requested_at_idx")
+      .on(table.withdrawRequestedAt)
+      .where(
+        sql`${table.withdrawRequestedAt} IS NOT NULL AND ${table.isDeleted} = false`,
+      ),
   ],
 );
+
+export const usersRelations = relations(users, ({ many, one }) => ({
+  oauthAccounts: many(userOauthAccount),
+  refreshTokens: many(refreshToken),
+  consents: many(userConsent),
+  student: one(student),
+  graduated: one(graduated),
+  coffeeChatContact: one(coffeeChatContact),
+  studentEmailSendLogs: many(studentEmailSendLog),
+}));
