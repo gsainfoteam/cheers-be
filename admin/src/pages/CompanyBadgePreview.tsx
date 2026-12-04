@@ -1,7 +1,7 @@
 import { CSSProperties, useState } from "react";
 import catCheers3d from "../assets/badge/cat-cheers-3d-128.webp";
 import catShadow from "../assets/badge/cat-cheers-shadow.svg";
-import companyOffice from "../assets/badge/company-office.svg";
+import catCheers from "../assets/badge/cat-cheers.svg";
 import signatureRibbon from "../assets/badge/signature-ribbon.svg";
 
 /*
@@ -31,7 +31,7 @@ const DUMMY_GRADUATED = {
 };
 
 type BadgeData = {
-  /** null이면 로고 없음 → 오피스 심볼 */
+  /** null이면 로고 없음 → 고양이 */
   companyLogo: string | null;
   company: string;
   department: string | null;
@@ -76,11 +76,11 @@ export function CompanyBadgePreview({ company, onClose }: Props) {
           현업자 화면의 사원증과 같은 모양입니다. 회사 이름과 로고만 실제 값이고
           부서 · 닉네임 · 직무 · 해시태그는 예시입니다.
           {!company.logo_url &&
-            " 로고가 없는 회사는 현업자 화면에서도 오피스 심볼로 보입니다."}
+            " 로고가 없는 회사는 현업자 화면에서도 고양이로 보입니다."}
         </p>
         {logoFailed && (
           <p className="error-text" role="status">
-            로고를 불러오지 못해 현업자 화면과 같이 오피스 심볼로 표시했습니다.
+            로고를 불러오지 못해 현업자 화면과 같이 고양이로 표시했습니다.
             링크가 만료되었을 수 있으니 목록을 새로고침해 보세요.
           </p>
         )}
@@ -127,26 +127,24 @@ function EmployeeBadge({
         style={{ "--u": `calc(100cqw / ${BASE_WIDTH})` } as CSSProperties}
       >
         <div className="employee-badge-company">
-          {logo ? (
-            <img
-              src={logo}
-              alt=""
-              decoding="async"
-              onError={() => {
-                setLogoFailed(true);
-                onLogoError();
-              }}
-              className="employee-badge-logo"
-            />
-          ) : (
-            <img
-              src={companyOffice}
-              alt=""
-              aria-hidden
-              decoding="async"
-              className="employee-badge-symbol"
-            />
-          )}
+          <img
+            src={logo ?? catCheers}
+            alt=""
+            decoding="async"
+            onError={
+              logo
+                ? () => {
+                    setLogoFailed(true);
+                    onLogoError();
+                  }
+                : undefined
+            }
+            className={
+              logo
+                ? "employee-badge-logo"
+                : "employee-badge-logo employee-badge-logo-cat"
+            }
+          />
           <div className="employee-badge-company-text">
             <p className="employee-badge-company-name">{data.company}</p>
             {data.department ? (
