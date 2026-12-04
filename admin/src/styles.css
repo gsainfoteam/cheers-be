@@ -626,6 +626,7 @@ select {
     "맑은 고딕", system-ui, sans-serif;
   line-height: 1.5;
   text-align: left;
+  overflow-wrap: anywhere;
 }
 
 .employee-badge p {
@@ -649,11 +650,14 @@ select {
   width: calc(69.858 * var(--u));
   height: calc(24.865 * var(--u));
   object-fit: contain;
+  /* 칸 안에서 왼쪽에 붙여 회사명과 같은 왼쪽 선에 맞춤 */
+  object-position: left;
 }
 
-/* 고양이만 회사명과 같은 왼쪽 선에 붙임 */
-.employee-badge-logo-cat {
-  object-position: left;
+/* 로고 없음: 정사각 오피스 심볼. 카드 폭 220px 미만 32px, 이상 48px (cheers-fe size-8 / size-12) */
+.employee-badge-symbol {
+  width: 32px;
+  height: 32px;
 }
 
 .employee-badge-company-text {
@@ -710,6 +714,11 @@ select {
 
 /* 카드 폭 220px 이상(데스크톱 목록 288)에서는 글자만 따로 큼 */
 @container (min-width: 220px) {
+  .employee-badge-symbol {
+    width: 48px;
+    height: 48px;
+  }
+
   .employee-badge-company-text {
     gap: 4px;
     line-height: 20px;
