@@ -3,11 +3,6 @@
 CRB-35 · 어드민 계정 등록 (superadmin 전용)
 
 ```mermaid
----
-config:
-  sequence:
-    mirrorActors: false
----
 sequenceDiagram
   autonumber
   actor Client

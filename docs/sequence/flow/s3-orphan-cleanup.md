@@ -3,11 +3,6 @@
 CRB-41 · src/file/orphan-file.scheduler.ts · 매주 일요일 04:30 (Asia/Seoul, 탈퇴 스케줄러 04:00 뒤)\nCRB-68 · company-logo/ 추가
 
 ```mermaid
----
-config:
-  sequence:
-    mirrorActors: false
----
 sequenceDiagram
   autonumber
   participant Scheduler as OrphanFileScheduler

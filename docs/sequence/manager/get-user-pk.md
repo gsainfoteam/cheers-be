@@ -3,11 +3,6 @@
 CRB-91 · 회원 상세 (읽기 전용). 연락처 값 · OAuth 식별자 · 토큰 · 명함 사진은 응답에 넣지 않음 (연락처 · 명함은 화면의 보기 버튼이 별도 API로 조회하고 열람 기록을 남김)
 
 ```mermaid
----
-config:
-  sequence:
-    mirrorActors: false
----
 sequenceDiagram
   autonumber
   actor Client

@@ -3,11 +3,6 @@
 CRB-6, CRB-38 · src/file/ · presigned PUT · GET, private 버킷
 
 ```mermaid
----
-config:
-  sequence:
-    mirrorActors: false
----
 sequenceDiagram
   autonumber
   actor Client

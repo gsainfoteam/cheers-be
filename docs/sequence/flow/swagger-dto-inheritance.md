@@ -3,11 +3,6 @@
 CRB-105 · 상속한 DTO에서 부모 필드의 타입을 다시 선언(declare 포함)하면 Swagger에는 부모 타입이 나옴\n문서 생성 시점의 일이라 요청 처리 흐름과 응답 값은 바뀌지 않음 (nest-cli.json의 @nestjs/swagger 플러그인)
 
 ```mermaid
----
-config:
-  sequence:
-    mirrorActors: false
----
 sequenceDiagram
   autonumber
   participant Plugin as nest build<br/>(Swagger 플러그인)

@@ -3,11 +3,6 @@
 CRB-36 · src/instrumentation.ts · @gsainfoteam/nest-observability
 
 ```mermaid
----
-config:
-  sequence:
-    mirrorActors: false
----
 sequenceDiagram
   autonumber
   actor Client

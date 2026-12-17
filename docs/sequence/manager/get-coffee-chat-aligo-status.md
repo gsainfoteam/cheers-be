@@ -3,11 +3,6 @@
 CRB-78 · 어드민 "알리고 현황": 알리고 잔여 충전금액 · 잔여 충전량(건수) · 이번 달 발송량 조회
 
 ```mermaid
----
-config:
-  sequence:
-    mirrorActors: false
----
 sequenceDiagram
   autonumber
   actor Client

@@ -3,11 +3,6 @@
 CRB-43 · 학교 목록과 학교별 허용 이메일 도메인
 
 ```mermaid
----
-config:
-  sequence:
-    mirrorActors: false
----
 sequenceDiagram
   autonumber
   actor Client

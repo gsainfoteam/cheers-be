@@ -3,11 +3,6 @@
 CRB-109 · 재학생 조회 시 카드마다 retry_available_at(7일 재신청 가능 시각) 포함\nCRB-37 · 현업자 정보 카드 목록 (정렬: 최근 가입 · 최근 접속 · 랜덤)\nCRB-68 · 회사는 company_alias 이름 + 로고 presigned GET URL\n현업자 부서 공개 · 선택 입력이라 없으면 null
 
 ```mermaid
----
-config:
-  sequence:
-    mirrorActors: false
----
 sequenceDiagram
   autonumber
   actor Client

@@ -3,11 +3,6 @@
 CRB-91 · 회원 상세의 [연락처 보기] 버튼. 커피챗 연락처 값(전화번호 · 이메일) 조회. 열람 기록을 먼저 남기고, 저장에 실패하면 값을 내려주지 않음
 
 ```mermaid
----
-config:
-  sequence:
-    mirrorActors: false
----
 sequenceDiagram
   autonumber
   actor Client

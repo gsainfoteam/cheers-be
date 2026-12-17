@@ -3,11 +3,6 @@
 CRB-31, CRB-43 · 인증한 이메일 도메인의 학교 학과 목록 (비활성 학과 제외)
 
 ```mermaid
----
-config:
-  sequence:
-    mirrorActors: false
----
 sequenceDiagram
   autonumber
   actor Client

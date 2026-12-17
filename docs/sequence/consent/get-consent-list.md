@@ -3,11 +3,6 @@
 CRB-12 · 최신 약관 목록과 내 동의 여부
 
 ```mermaid
----
-config:
-  sequence:
-    mirrorActors: false
----
 sequenceDiagram
   autonumber
   actor Client

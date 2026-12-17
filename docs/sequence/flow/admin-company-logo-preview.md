@@ -3,11 +3,6 @@
 CRB-89 · admin/ 회사 탭에서 실제 프론트엔드 사원증(EmployeeBadge)과 같은 모양으로 로고를 확인. 새 API 없음
 
 ```mermaid
----
-config:
-  sequence:
-    mirrorActors: false
----
 sequenceDiagram
   autonumber
   actor Operator

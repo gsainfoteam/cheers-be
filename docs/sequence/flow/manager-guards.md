@@ -3,11 +3,6 @@
 CRB-35 · ManagerGuard, SuperAdminGuard. 사용자 가드는 flow/auth-guards.md
 
 ```mermaid
----
-config:
-  sequence:
-    mirrorActors: false
----
 sequenceDiagram
   autonumber
   actor Client

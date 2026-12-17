@@ -3,11 +3,6 @@
 CRB-108 · 어드민 홈 대시보드 — 가입 완료 수 일별 · 주별 추이 (재학생 · 현업자). 읽기 전용, 신규 테이블 · 컬럼 없음. 가입 완료 시각 전용 컬럼이 없어 users.created_at(가입 시작) 기준으로 status = active인 회원만 셈 (기존 회원 현황의 신규 가입과 같은 정의). 개인정보 없음 → access-log 없음
 
 ```mermaid
----
-config:
-  sequence:
-    mirrorActors: false
----
 sequenceDiagram
   autonumber
   actor Client

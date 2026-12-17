@@ -3,11 +3,6 @@
 CRB-68 · 회사에 표기(검색어) 추가
 
 ```mermaid
----
-config:
-  sequence:
-    mirrorActors: false
----
 sequenceDiagram
   autonumber
   actor Client

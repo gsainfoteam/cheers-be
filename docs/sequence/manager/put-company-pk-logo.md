@@ -3,11 +3,6 @@
 CRB-68 · 업로드한 로고를 확정하고 회사에 연결 (이전 로고 대체)
 
 ```mermaid
----
-config:
-  sequence:
-    mirrorActors: false
----
 sequenceDiagram
   autonumber
   actor Client

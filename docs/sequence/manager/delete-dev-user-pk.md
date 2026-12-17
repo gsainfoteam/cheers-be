@@ -3,11 +3,6 @@
 CRB-72 · 개발용 회원 완전탈퇴 (superadmin 전용). 유예 없이 유저와 하위 데이터를 지워 같은 계정으로 바로 다시 가입할 수 있게 함. DEV_USER_DELETE_ENABLED=true인 환경(staging)에서만 열림
 
 ```mermaid
----
-config:
-  sequence:
-    mirrorActors: false
----
 sequenceDiagram
   autonumber
   actor Client

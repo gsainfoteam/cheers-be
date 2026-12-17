@@ -3,11 +3,6 @@
 CRB-4 · src/auth/guard/
 
 ```mermaid
----
-config:
-  sequence:
-    mirrorActors: false
----
 sequenceDiagram
   autonumber
   actor Client

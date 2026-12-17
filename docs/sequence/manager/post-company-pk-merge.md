@@ -3,11 +3,6 @@
 CRB-68 · 회사 병합: {pk}(원본)의 이름 · 현업자를 target 으로 옮기고 원본 삭제
 
 ```mermaid
----
-config:
-  sequence:
-    mirrorActors: false
----
 sequenceDiagram
   autonumber
   actor Client

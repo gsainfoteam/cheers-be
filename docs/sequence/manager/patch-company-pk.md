@@ -3,11 +3,6 @@
 CRB-68 · 회사 이름 변경 · 검토 완료(승인)
 
 ```mermaid
----
-config:
-  sequence:
-    mirrorActors: false
----
 sequenceDiagram
   autonumber
   actor Client

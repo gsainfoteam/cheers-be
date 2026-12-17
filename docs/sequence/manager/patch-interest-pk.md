@@ -3,11 +3,6 @@
 CRB-58 · 관심 분야 이름 수정 (student_profile.interests의 옛 값은 그대로)
 
 ```mermaid
----
-config:
-  sequence:
-    mirrorActors: false
----
 sequenceDiagram
   autonumber
   actor Client

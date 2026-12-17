@@ -3,11 +3,6 @@
 CRB-36 · icarus-gitops charts/service 기본값 + readinessProbe.path /health/ready 기준
 
 ```mermaid
----
-config:
-  sequence:
-    mirrorActors: false
----
 sequenceDiagram
   autonumber
   actor Client

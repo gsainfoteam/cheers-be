@@ -3,11 +3,6 @@
 CRB-77 · 어드민이 알림톡 한 건의 카카오 최종 결과를 알리고에서 바로 조회 (어드민 화면의 "알리고 결과 조회" 버튼)
 
 ```mermaid
----
-config:
-  sequence:
-    mirrorActors: false
----
 sequenceDiagram
   autonumber
   actor Client

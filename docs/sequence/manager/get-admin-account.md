@@ -3,11 +3,6 @@
 CRB-35 · 어드민 계정 목록. admin도 조회 가능
 
 ```mermaid
----
-config:
-  sequence:
-    mirrorActors: false
----
 sequenceDiagram
   autonumber
   actor Client

@@ -3,11 +3,6 @@
 CRB-58 · 관심 분야 목록 (캐시가 아니라 DB에서 바로 읽음)
 
 ```mermaid
----
-config:
-  sequence:
-    mirrorActors: false
----
 sequenceDiagram
   autonumber
   actor Client

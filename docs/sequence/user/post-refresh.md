@@ -3,11 +3,6 @@
 CRB-65 · access token만 새로 발급. refresh token은 재발급 · 연장 없이 발급 후 180일까지 그대로 사용
 
 ```mermaid
----
-config:
-  sequence:
-    mirrorActors: false
----
 sequenceDiagram
   autonumber
   actor Client

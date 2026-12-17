@@ -3,11 +3,6 @@
 CRB-107 · 가입 중에는 명함을 받지 않고, 가입 완료 때 verified_at 을 자동으로 기록. 이후 어드민이 인증을 취소하면 기존처럼 명함을 다시 올려야 함
 
 ```mermaid
----
-config:
-  sequence:
-    mirrorActors: false
----
 sequenceDiagram
   autonumber
   actor Client as 현업자

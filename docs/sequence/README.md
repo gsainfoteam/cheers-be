@@ -136,7 +136,9 @@ GitHub이 파일 화면과 PR의 "Rich diff"에서 ` ```mermaid ` 블록을 그�
 
 ### 머리말
 
-파일마다 제목(H1), 한 줄 설명, ` ```mermaid ` 블록 하나로 구성합니다. 아래 블록을 그대로 복사해 씁니다 (`mirrorActors: false`는 아래쪽에 참여자를 한 번 더 그리지 않는 설정). 스타일을 바꿀 때는 모든 파일을 같이 바꿉니다.
+파일마다 제목(H1), 한 줄 설명, ` ```mermaid ` 블록 하나로 구성합니다. 아래 블록을 그대로 복사해 씁니다. 스타일을 바꿀 때는 모든 파일을 같이 바꿉니다.
+
+- `mirrorActors: false`(아래쪽 참여자 숨김)는 쓰지 않습니다. 켜면 긴 다이어그램에서 참여자 세로선이 중간에서 끊기는 Mermaid 버그가 있습니다.
 
 ````markdown
 # POST /api/v1/user/consent
@@ -144,11 +146,6 @@ GitHub이 파일 화면과 PR의 "Rich diff"에서 ` ```mermaid ` 블록을 그�
 CRB-12 · 한 줄 설명
 
 ```mermaid
----
-config:
-  sequence:
-    mirrorActors: false
----
 sequenceDiagram
   autonumber
 ```

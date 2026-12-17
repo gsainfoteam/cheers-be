@@ -3,11 +3,6 @@
 CRB-43 · 학과 이름 수정 · 비활성화 · 재활성화
 
 ```mermaid
----
-config:
-  sequence:
-    mirrorActors: false
----
 sequenceDiagram
   autonumber
   actor Client

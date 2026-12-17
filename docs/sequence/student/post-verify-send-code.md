@@ -3,11 +3,6 @@
 CRB-31 · CRB-48 · CRB-53 · CRB-75 · CRB-97 · GIST 학교 이메일로 6자리 인증코드 전송 (gm.gist.ac.kr · gist.ac.kr, 재전송도 같은 API, 이전 코드 무효). 최근 24시간 전송 상한 적용. 발송 실패 시 되돌리고 502
 
 ```mermaid
----
-config:
-  sequence:
-    mirrorActors: false
----
 sequenceDiagram
   autonumber
   actor Client

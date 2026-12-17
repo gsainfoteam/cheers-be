@@ -3,11 +3,6 @@
 CRB-42 · CRB-75 · CRB-106 (수락 단계 없음, 바로 공유 가능) · 현업자 연락처를 공유 시점 값으로 저장 + 재학생 연락 설정으로 비동기 알림 (실패한 채널은 스케줄러가 재시도). 이미 공유했으면 다시 보내지 않음
 
 ```mermaid
----
-config:
-  sequence:
-    mirrorActors: false
----
 sequenceDiagram
   autonumber
   actor Client

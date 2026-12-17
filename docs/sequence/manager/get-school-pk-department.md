@@ -3,11 +3,6 @@
 CRB-43 · 학교별 학과 목록 (비활성 학과 포함)
 
 ```mermaid
----
-config:
-  sequence:
-    mirrorActors: false
----
 sequenceDiagram
   autonumber
   actor Client

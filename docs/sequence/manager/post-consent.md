@@ -3,11 +3,6 @@
 CRB-39 · 약관 새 버전 등록 (superadmin 전용). 기존 버전은 수정 · 삭제하지 않음
 
 ```mermaid
----
-config:
-  sequence:
-    mirrorActors: false
----
 sequenceDiagram
   autonumber
   actor Client

@@ -3,11 +3,6 @@
 CRB-56 · src/auth/jwt-key.service.ts
 
 ```mermaid
----
-config:
-  sequence:
-    mirrorActors: false
----
 sequenceDiagram
   autonumber
   participant Entrypoint as start:prod

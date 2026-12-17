@@ -3,11 +3,6 @@
 CRB-55, CRB-58 · src/student/interest.service.ts
 
 ```mermaid
----
-config:
-  sequence:
-    mirrorActors: false
----
 sequenceDiagram
   autonumber
   participant Entrypoint as start:prod

@@ -3,11 +3,6 @@
 CRB-10, CRB-52, CRB-86, CRB-98 · OAuth 토큰 검증, 최초 가입 / 재로그인 유형 처리, 토큰 발급 (이름은 OAuth에서 받지 않고 추가 정보 입력에서 받음, 프로필 이미지 URL은 google에서만 받아 저장)
 
 ```mermaid
----
-config:
-  sequence:
-    mirrorActors: false
----
 sequenceDiagram
   autonumber
   actor Client

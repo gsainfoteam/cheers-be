@@ -3,11 +3,6 @@
 CRB-10, CRB-38, CRB-98 · src/user/withdrawal.scheduler.ts · 매일 04:00 (Asia/Seoul)
 
 ```mermaid
----
-config:
-  sequence:
-    mirrorActors: false
----
 sequenceDiagram
   autonumber
   participant Scheduler as WithdrawalScheduler

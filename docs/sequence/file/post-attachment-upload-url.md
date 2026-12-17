@@ -3,11 +3,6 @@
 CRB-6 · 이력서 · 포트폴리오 PDF를 S3에 직접 올릴 presigned PUT URL 발급 (가입 중인 재학생도 호출 — CRB-85)
 
 ```mermaid
----
-config:
-  sequence:
-    mirrorActors: false
----
 sequenceDiagram
   autonumber
   actor Client

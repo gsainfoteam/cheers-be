@@ -3,11 +3,6 @@
 CRB-68 · 회사(alias) 미리 등록 + 가능한 이름(name) 여러 개
 
 ```mermaid
----
-config:
-  sequence:
-    mirrorActors: false
----
 sequenceDiagram
   autonumber
   actor Client

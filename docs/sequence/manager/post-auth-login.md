@@ -3,11 +3,6 @@
 CRB-35 · IdP code 교환, admin_account 허용 목록 확인, 매니저 토큰 발급
 
 ```mermaid
----
-config:
-  sequence:
-    mirrorActors: false
----
 sequenceDiagram
   autonumber
   actor Client

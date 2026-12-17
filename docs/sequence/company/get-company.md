@@ -3,11 +3,6 @@
 CRB-68 · 현업자 프로필 입력창의 회사 실시간 검색 (company_name 으로 찾고 company_alias 로 묶어 반환)
 
 ```mermaid
----
-config:
-  sequence:
-    mirrorActors: false
----
 sequenceDiagram
   autonumber
   actor Client

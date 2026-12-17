@@ -3,11 +3,6 @@
 CRB-75 · src/cheers/cheers-notification-retry.scheduler.ts · 매분 (Asia/Seoul)
 
 ```mermaid
----
-config:
-  sequence:
-    mirrorActors: false
----
 sequenceDiagram
   autonumber
   participant Scheduler as CheersNotificationRetryScheduler

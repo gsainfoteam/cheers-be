@@ -3,11 +3,6 @@
 CRB-108 · 어드민 홈 대시보드 — 커피챗 신청 메시지 글자 수 평균과 분포 (앰플리튜드에서 이전). 읽기 전용, 기존 테이블만 집계. 개인정보 · 메시지 본문을 내려주지 않고 글자 수 집계만 내려줌 → access-log 없음
 
 ```mermaid
----
-config:
-  sequence:
-    mirrorActors: false
----
 sequenceDiagram
   autonumber
   actor Client

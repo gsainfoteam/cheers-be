@@ -3,11 +3,6 @@
 CRB-58 · 관심 분야 추가 (맨 뒤에 붙음)
 
 ```mermaid
----
-config:
-  sequence:
-    mirrorActors: false
----
 sequenceDiagram
   autonumber
   actor Client

@@ -3,11 +3,6 @@
 CRB-91 · 회원 목록 (읽기 전용). 연락처 · OAuth 식별자 · 토큰은 조회하지 않음
 
 ```mermaid
----
-config:
-  sequence:
-    mirrorActors: false
----
 sequenceDiagram
   autonumber
   actor Client

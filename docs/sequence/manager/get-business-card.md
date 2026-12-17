@@ -3,11 +3,6 @@
 CRB-44 · 현업자 명함 현황 목록 (최근 인증 순). 명함 파일에 접근하지 않아 열람 기록을 남기지 않음
 
 ```mermaid
----
-config:
-  sequence:
-    mirrorActors: false
----
 sequenceDiagram
   autonumber
   actor Client

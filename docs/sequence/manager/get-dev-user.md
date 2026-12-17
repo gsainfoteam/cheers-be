@@ -3,11 +3,6 @@
 CRB-72 · 개발용 회원 목록 (완전탈퇴 화면용, superadmin 전용). DEV_USER_DELETE_ENABLED=true인 환경(staging)에서만 열림
 
 ```mermaid
----
-config:
-  sequence:
-    mirrorActors: false
----
 sequenceDiagram
   autonumber
   actor Client

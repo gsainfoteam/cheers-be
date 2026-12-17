@@ -3,11 +3,6 @@
 CRB-45 · CRB-75 · CRB-77 · 커피챗 알림 발송 결과 목록 (읽기 전용). 수신자는 응답하지 않음
 
 ```mermaid
----
-config:
-  sequence:
-    mirrorActors: false
----
 sequenceDiagram
   autonumber
   actor Client

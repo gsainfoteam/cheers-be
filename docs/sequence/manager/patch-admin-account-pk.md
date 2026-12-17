@@ -3,11 +3,6 @@
 CRB-35 · 어드민 권한 변경 (superadmin 전용, 자기 자신은 불가)
 
 ```mermaid
----
-config:
-  sequence:
-    mirrorActors: false
----
 sequenceDiagram
   autonumber
   actor Client
