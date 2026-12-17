@@ -14,9 +14,8 @@ coverage
 
 plan.md
 
-CLAUDE.md
-
-.claude/
+.claude/*
+!.claude/skills
 
 graphify-out/
 docs/sequence/out/
