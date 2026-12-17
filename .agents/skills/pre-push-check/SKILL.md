@@ -13,8 +13,11 @@ push나 PR 생성 직전에 아래를 **순서대로** 실행하고, 모두 통�
 
 ```bash
 bun run format
+bun run format:check
 bun run lint
 ```
+
+**문서나 설정(`*.md`, JSON, YAML 등)만 바뀌어도 `bun run format`과 `bun run format:check`는 항상 실행한다.** 변경 종류를 이유로 건너뛰지 않는다. CI `Format` 단계는 문서만 바뀐 PR에서도 돈다.
 
 바뀐 파일을 diff로 확인하고 변경에 포함한다. `admin/`을 바꿨다면 그 앱에 설정된 포매터/린터가 있는지 `admin/package.json`을 확인하고, 있으면 실행한다. 없으면 없다고 보고한다.
 

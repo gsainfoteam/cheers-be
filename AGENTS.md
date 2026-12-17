@@ -57,7 +57,7 @@ Linear의 CRB 이슈는 구현 전에 시퀀스 다이어그램 승인을 받습
 
 ## push 전 검사
 
-`cheers-be` 백엔드 변경을 push하거나 PR을 만들기 직전에 `pre-push-check` 스킬(`.agents/skills/pre-push-check/SKILL.md`)을 실행합니다. 스킬을 쓸 수 없는 에이전트는 그 파일의 절차를 직접 따릅니다. 포맷터/린터, 단위 테스트, e2e, CI `migration` job과 같은 DB 검사를 순서대로 실행하고, 통과했을 때만 push합니다. 실행하지 못한 검사는 통과했다고 말하지 말고 그대로 보고합니다.
+`cheers-be` 백엔드 변경을 push하거나 PR을 만들기 직전에 `pre-push-check` 스킬(`.agents/skills/pre-push-check/SKILL.md`)을 실행합니다. 스킬을 쓸 수 없는 에이전트는 그 파일의 절차를 직접 따릅니다. 포맷터/린터(변경이 문서나 설정뿐이어도 `format`과 `format:check`는 건너뛰지 않습니다), 단위 테스트, e2e, CI `migration` job과 같은 DB 검사를 순서대로 실행하고, 통과했을 때만 push합니다. 실행하지 못한 검사는 통과했다고 말하지 말고 그대로 보고합니다.
 
 ## 커밋
 
