@@ -11,8 +11,38 @@ env:
   IMAGE_TAG: ${{ github.ref_name }}
 
 jobs:
+  # prod 태그는 release/v{M.m} 브랜치에 포함된 커밋에만 붙일 수 있음 (docs/branch-strategy.md)
+  verify-tag:
+    name: Verify tag
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check tag name and release branch
+        run: |
+          if ! [[ "$IMAGE_TAG" =~ ^prod-v([0-9]+\.[0-9]+)\.[0-9]+$ ]]; then
+            echo "::error::prod 태그는 prod-v{M.m}.{p} 형식이어야 합니다: $IMAGE_TAG"
+            exit 1
+          fi
+
+          branch="release/v${BASH_REMATCH[1]}"
+          if ! git rev-parse --verify --quiet "origin/$branch" >/dev/null; then
+            echo "::error::$branch 브랜치가 없습니다: $IMAGE_TAG"
+            exit 1
+          fi
+
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" "origin/$branch"; then
+            echo "::error::$IMAGE_TAG 이 가리키는 커밋이 $branch 에 포함되어 있지 않습니다"
+            exit 1
+          fi
+
   build:
     name: Build docker image
+    needs: verify-tag
     runs-on: ubuntu-latest
 
     permissions:

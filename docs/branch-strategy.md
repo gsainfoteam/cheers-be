@@ -226,7 +226,10 @@ gitGraph
 - `develop`, `release/**`: PR 필수, CI 통과 필수, force push와 삭제 금지.
 - `prod-v*` 태그: 생성 권한을 관리자로 제한한다. (GitHub Tag ruleset)
 - CI(`ci.yml`)는 `develop`과 `release/**`를 대상으로 하는 PR에서 실행한다.
-- PR 브랜치 검사(`ci.yml`): 머지 대상이 `release/**`이면 PR 브랜치 이름이 `fix/`로 시작해야 하고, `fix/`로 시작하면 머지 대상은 `release/**`여야 한다. 일반 이슈 브랜치를 실수로 release에 머지하는 것을 막는다.
+- PR 브랜치 검사(`ci.yml`의 `branch rule` job, 필수 상태 체크로 지정):
+  - 머지 대상이 `release/**`이면 PR 브랜치 이름이 `fix/<이름>/crb-N`이어야 한다. 일반 이슈 브랜치를 실수로 release에 머지하는 것을 막는다.
+  - `fix/` 브랜치는 `develop` 또는 `release/**`로만 머지할 수 있다. (운영 수정은 두 곳에 머지하므로 `develop`도 허용)
+  - `fix/` 브랜치 이름은 `fix/<이름>/crb-N` 형식이어야 한다.
 
 로컬 훅은 우회할 수 있으므로 위 서버 규칙이 실제 강제 수단이다. 훅(8장)은 실수를 push 전에 알려 주는 용도다.
 
@@ -238,9 +241,11 @@ gitGraph
 2. `origin/release/v{M.m}` 브랜치가 존재한다.
 3. 태그된 커밋이 그 브랜치에 포함돼 있다. (`git merge-base --is-ancestor $GITHUB_SHA origin/release/v{M.m}`)
 
-체크아웃은 `fetch-depth: 0`이 필요하다.
+체크아웃은 `fetch-depth: 0`이 필요하다. 이 검사는 `production.yml`의 `verify-tag` job이고, `build`와 `deploy`는 이 job이 성공한 뒤에만 실행된다.
 
 알려진 한계: 3번은 "포함 여부"만 보므로, release 브랜치를 분기하기 이전의 develop 커밋에도 prod 태그가 통과한다. 필요해지면 "태그 커밋이 release 브랜치의 선두일 것"으로 조인다.
+
+CI는 `fix/` 브랜치에 develop의 미출시 커밋이 섞였는지는 검사하지 않는다. 운영 수정을 develop에 먼저 머지하면 그 커밋이 develop에도 있게 되어 "develop 커밋이 섞였다"와 구분되지 않기 때문이다. 이 검사는 로컬 pre-push 훅(8장)이 맡는다.
 
 ## 7. 도입 절차 (기존 `release`, `v1.0.0` 정리)
 
