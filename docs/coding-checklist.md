@@ -41,9 +41,9 @@ export class SentRequestDetailDto extends SentRequestBaseDto {
 
 ## 변경 종류별 확인
 
-| 변경 | 확인할 것 |
-|---|---|
-| API 추가, 흐름 변경 | 해당 `docs/sequence/` 다이어그램을 같이 수정하고 `docs/sequence/README.md` 목록에 반영 |
+| 변경                   | 확인할 것                                                                                                            |
+| ---------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| API 추가, 흐름 변경    | 해당 `docs/sequence/` 다이어그램을 같이 수정하고 `docs/sequence/README.md` 목록에 반영                               |
 | `drizzle/schema/` 변경 | `bun run db:generate`로 마이그레이션 생성(생성된 파일을 직접 고치지 않음), `bun run db:docs`로 `docs/schema/` 재생성 |
-| 어드민 화면 변경 | 짝이 되는 `src/manager/` API와 필요하면 `src/admin-repository/`도 확인 |
-| DTO 상속 | 위 "DTO와 Swagger" |
+| 어드민 화면 변경       | 짝이 되는 `src/manager/` API와 필요하면 `src/admin-repository/`도 확인                                               |
+| DTO 상속               | 위 "DTO와 Swagger"                                                                                                   |
