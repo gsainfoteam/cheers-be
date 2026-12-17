@@ -5,7 +5,7 @@ import companyOffice from "../assets/badge/company-office.svg";
 import signatureRibbon from "../assets/badge/signature-ribbon.svg";
 
 /*
- * 현업자 화면의 사원증 미리보기 (CRB-89, docs/sequence/flow/admin-company-logo-preview.puml).
+ * 현업자 화면의 사원증 미리보기 (CRB-89, docs/sequence/flow/admin-company-logo-preview.md).
  *
  * 마크업 · 수치는 cheers-fe `src/components/employee-badge.tsx`(EmployeeBadge)와
  * `brand-cat.tsx`(BrandCat)를 Tailwind 없이 옮긴 것이고, 값은 `employee-badge-data.ts`
