@@ -54,6 +54,14 @@ bun run test:e2e
 - Google 로그인 · 메일 · Slack · S3는 가짜로 대체해 외부로 나가지 않습니다 (`test/support/`).
 - 로그는 기본으로 끕니다. 디버깅할 때 `E2E_LOG=true`를 붙이세요.
 
+## 브랜치 전략
+
+브랜치, 태그, 배포 규칙은 [`docs/branch-strategy.md`](docs/branch-strategy.md)를 따릅니다. 저장소를 받은 뒤 한 번 실행하세요. 규칙에 어긋나는 push를 막는 훅이 켜집니다.
+
+```bash
+git config core.hooksPath .githooks
+```
+
 ## DB 스키마 문서
 
 [`docs/schema/`](docs/schema/README.md)는 [tbls](https://github.com/k1LoW/tbls)로 생성한 테이블 문서와 ER 다이어그램입니다. 직접 고치지 마세요. 스키마를 바꾸면 다시 생성해 함께 커밋해야 하며, 어긋나면 CI `migration` job이 실패합니다.
@@ -158,7 +166,7 @@ staging에서는 pod 안에서 `bun run db:seed:dev`를 실행합니다. product
 - `drizzle/` — 생성된 마이그레이션 SQL, `migrate.ts`
 - `src/database/` — `DatabaseService` 및 이후 `entity/`, `repository/`
 - `docs/schema/` — DB 스키마 문서와 ER 다이어그램 (tbls로 생성)
-- `docs/sequence/` — API 시퀀스 다이어그램 (PlantUML, [작성 가이드](docs/sequence/README.md))
+- `docs/sequence/` — API 시퀀스 다이어그램 (Mermaid, [작성 가이드](docs/sequence/README.md))
 - `src/global/` — 로거, 필터, 인터셉터, 공통 DTO/타입
 - `src/manager/` — 어드민 인증, 매니저 가드, 어드민 계정 API, 기능별 어드민 모듈 (`department/`: 학교 · 학과)
 - `src/admin-repository/` — 어드민 API 전용 레포지토리. 기존 테이블을 어드민에서 조회 · 수정할 때도 `src/database/repository`를 쓰지 않고 여기에 `admin-{table}.repository.ts`를 만듦

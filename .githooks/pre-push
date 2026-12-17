@@ -1,0 +1,78 @@
+#!/usr/bin/env bash
+# 브랜치/태그 규칙(docs/branch-strategy.md)을 push 전에 검사한다. 서버 규칙(ruleset, CI)의 보조 수단이다.
+# 설치: git config core.hooksPath .githooks
+set -u
+
+REMOTE="${1:-origin}"
+ZERO="0000000000000000000000000000000000000000"
+fail=0
+
+err() { echo "pre-push: $1" >&2; fail=1; }
+
+# 원격 release/vX.Y 중 가장 높은 버전 (없으면 빈 문자열)
+latest_release() {
+  git for-each-ref --format='%(refname:strip=3)' "refs/remotes/$REMOTE/release/" \
+    | grep -E '^release/v[0-9]+\.[0-9]+$' | sort -V | tail -n1
+}
+
+check_branch() {
+  local name="$1" sha="$2"
+
+  case "$name" in
+    develop) return ;;
+    release/*)
+      [[ "$name" =~ ^release/v[0-9]+\.[0-9]+$ ]] || err "release 브랜치 이름은 release/v{M.m} 형식이어야 합니다: $name"
+      return ;;
+    fix/*)
+      [[ "$name" =~ ^fix/[a-z0-9._-]+/crb-[0-9]+$ ]] || { err "운영 수정 브랜치 이름은 fix/<이름>/crb-N 형식이어야 합니다: $name"; return; }
+      check_fix_base "$name" "$sha" ;;
+    *)
+      [[ "$name" =~ ^[a-z0-9._-]+/crb-[0-9]+$ ]] || err "브랜치 이름은 <이름>/crb-N 형식이어야 합니다: $name" ;;
+  esac
+}
+
+# fix/* 는 release 끝에서 분기해야 한다. develop 의 미출시 커밋이 섞이면 거부한다.
+check_fix_base() {
+  local name="$1" sha="$2" rel dev n1 n2
+  rel="$(latest_release)"
+  if [ -z "$rel" ] || ! git rev-parse -q --verify "refs/remotes/$REMOTE/develop" >/dev/null; then
+    echo "pre-push: 경고: $REMOTE/release/v* 또는 develop 을 찾지 못해 분기 검사를 건너뜁니다. git fetch 후 다시 시도하세요." >&2
+    return
+  fi
+  dev="refs/remotes/$REMOTE/develop"
+  rel="refs/remotes/$REMOTE/$rel"
+  n1=$(git rev-list --count "$sha" "^$rel")
+  n2=$(git rev-list --count "$sha" "^$rel" "^$dev")
+  if [ "$n1" != "$n2" ]; then
+    err "$name 에 develop 의 미출시 커밋이 포함되어 있습니다. release 끝에서 분기하세요. (develop 수정은 cherry-pick)"
+  fi
+}
+
+check_tag() {
+  local name="$1" sha="$2" commit minor rel
+  case "$name" in
+    prod-*)
+      [[ "$name" =~ ^prod-v([0-9]+\.[0-9]+)\.[0-9]+$ ]] || { err "prod 태그는 prod-v{M.m}.{p} 형식이어야 합니다: $name"; return; }
+      minor="${BASH_REMATCH[1]}"
+      rel="refs/remotes/$REMOTE/release/v$minor"
+      git rev-parse -q --verify "$rel" >/dev/null || { err "$REMOTE/release/v$minor 브랜치가 없습니다. git fetch 후 다시 시도하세요: $name"; return; }
+      commit="$(git rev-parse "$sha^{commit}")"
+      git merge-base --is-ancestor "$commit" "$rel" || err "$name 이 가리키는 커밋이 release/v$minor 에 포함되어 있지 않습니다."
+      ;;
+    dev-*)
+      [[ "$name" =~ ^dev-v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$ ]] || err "dev 태그는 dev-v{M.m}.{p} 형식이어야 합니다: $name" ;;
+  esac
+}
+
+while read -r _local_ref local_sha remote_ref _remote_sha; do
+  [ "$local_sha" = "$ZERO" ] && continue # 삭제는 검사하지 않는다
+  case "$remote_ref" in
+    refs/heads/*) check_branch "${remote_ref#refs/heads/}" "$local_sha" ;;
+    refs/tags/*) check_tag "${remote_ref#refs/tags/}" "$local_sha" ;;
+  esac
+done
+
+if [ "$fail" -ne 0 ]; then
+  echo "pre-push: push 를 중단했습니다. 규칙은 docs/branch-strategy.md 를 확인하세요." >&2
+  exit 1
+fi
