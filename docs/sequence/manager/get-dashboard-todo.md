@@ -3,11 +3,6 @@
 CRB-92 · 어드민 홈 대시보드 — 처리할 일과 알림 상태. 읽기 전용, 기존 테이블만 집계 (신규 테이블 · 컬럼 없음). 개인정보를 내려주지 않아 access-log는 남기지 않음. 탈퇴한 회원(is_deleted)은 집계에서 제외 (커피챗 요청 이력은 탈퇴와 무관하게 그대로 셈)
 
 ```mermaid
----
-config:
-  sequence:
-    mirrorActors: false
----
 sequenceDiagram
   autonumber
   actor Client

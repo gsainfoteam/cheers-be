@@ -3,11 +3,6 @@
 CRB-32 · 현업자 추가 정보 저장 · 수정 (전체 교체, 닉네임 · 이름은 가입 후 변경 불가), 연락 설정, 가입 완료 시 토큰 재발급\nCRB-68 · 회사는 검색 결과 선택(company_id) 또는 직접 입력(company_name) → company_alias pk 로 저장\n부서(department)는 선택 항목 · 안 보내거나 빈 값이면 null 로 저장 (graduated_profile.department NULL 허용)
 
 ```mermaid
----
-config:
-  sequence:
-    mirrorActors: false
----
 sequenceDiagram
   autonumber
   actor Client

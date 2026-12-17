@@ -3,11 +3,6 @@
 CRB-92 · CRB-106 (수락 단계 제거: 확인 → 연락처 공유 기준) · 어드민 홈 대시보드 — 커피챗 요청 퍼널과 월별 추이. 읽기 전용, 기존 테이블만 집계 (신규 테이블 · 컬럼 없음). 개인정보를 내려주지 않아 access-log는 남기지 않음. 커피챗 요청 이력은 요청자가 탈퇴해도 그대로 셈
 
 ```mermaid
----
-config:
-  sequence:
-    mirrorActors: false
----
 sequenceDiagram
   autonumber
   actor Client

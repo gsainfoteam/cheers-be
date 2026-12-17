@@ -3,11 +3,6 @@
 CRB-39 · 약관 종류별 버전 목록. admin도 조회 가능
 
 ```mermaid
----
-config:
-  sequence:
-    mirrorActors: false
----
 sequenceDiagram
   autonumber
   actor Client

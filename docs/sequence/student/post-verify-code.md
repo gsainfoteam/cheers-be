@@ -3,11 +3,6 @@
 CRB-31 · CRB-48 · CRB-53 · CRB-43 · CRB-97 · 인증코드 확인. GIST의 gm.gist.ac.kr · gist.ac.kr를 같은 학교로 확인하고, 성공 시 student.email · verified_at 기록, 5회 틀리면 무효. 실패는 전송 기록에 누적
 
 ```mermaid
----
-config:
-  sequence:
-    mirrorActors: false
----
 sequenceDiagram
   autonumber
   actor Client

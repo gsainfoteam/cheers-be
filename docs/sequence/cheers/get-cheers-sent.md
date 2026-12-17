@@ -3,11 +3,6 @@
 CRB-37 · 내가 보낸 커피챗 요청 목록 (최근 요청 순)\nCRB-54 · 선배가 탈퇴했거나 탈퇴 유예기간 중이면 graduated_withdrawn = true
 
 ```mermaid
----
-config:
-  sequence:
-    mirrorActors: false
----
 sequenceDiagram
   autonumber
   actor Client

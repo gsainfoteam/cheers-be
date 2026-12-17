@@ -3,11 +3,6 @@
 CRB-81 · 어드민 감사 로그 목록 (superadmin 전용, 읽기 전용). 수정 · 삭제 API는 없음
 
 ```mermaid
----
-config:
-  sequence:
-    mirrorActors: false
----
 sequenceDiagram
   autonumber
   actor Client

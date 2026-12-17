@@ -3,11 +3,6 @@
 CRB-78 · src/notification/aligo-balance-alert.scheduler.ts · 매시 정각 (Asia/Seoul)
 
 ```mermaid
----
-config:
-  sequence:
-    mirrorActors: false
----
 sequenceDiagram
   autonumber
   participant Scheduler as AligoBalanceAlertScheduler

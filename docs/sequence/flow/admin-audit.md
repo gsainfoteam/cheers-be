@@ -3,11 +3,6 @@
 CRB-81 · 어드민의 데이터 변경을 변경 전 · 후 값과 함께 남김. 변경과 같은 트랜잭션에서 기록 (개인정보 열람 기록 admin_access_log와는 별개)
 
 ```mermaid
----
-config:
-  sequence:
-    mirrorActors: false
----
 sequenceDiagram
   autonumber
   actor Client

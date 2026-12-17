@@ -3,11 +3,6 @@
 CRB-37 · 보낸 요청 상세 + 공유받은 연락처. 공유 후 처음 열람 시 student_viewed_at 기록\nCRB-54 · 선배가 탈퇴했거나 탈퇴 유예기간 중이면 연락처(email · phone)를 내리지 않고 탈퇴 안내
 
 ```mermaid
----
-config:
-  sequence:
-    mirrorActors: false
----
 sequenceDiagram
   autonumber
   actor Client

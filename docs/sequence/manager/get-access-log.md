@@ -3,11 +3,6 @@
 CRB-81 · 어드민의 개인정보 열람 · 개발용 회원 완전탈퇴 기록 목록 (superadmin 전용, 읽기 전용). 기록은 기존대로 명함 조회 · 회원 삭제 서비스가 남김
 
 ```mermaid
----
-config:
-  sequence:
-    mirrorActors: false
----
 sequenceDiagram
   autonumber
   actor Client

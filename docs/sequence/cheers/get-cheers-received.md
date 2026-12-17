@@ -3,11 +3,6 @@
 CRB-42 · 내가 받은 커피챗 요청 목록 (최근 요청 순). 탈퇴한 재학생의 신청도 목록에 남김\n목록 카드에 요청 당시 관심 분야(interests) · 활동(activities) 포함
 
 ```mermaid
----
-config:
-  sequence:
-    mirrorActors: false
----
 sequenceDiagram
   autonumber
   actor Client

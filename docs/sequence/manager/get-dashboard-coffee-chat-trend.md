@@ -3,11 +3,6 @@
 CRB-108 · 어드민 홈 대시보드 — 커피챗 신청 · 연락처 공유 일별 · 주별 총량과 공유율 (앰플리튜드에서 이전). 읽기 전용, 기존 테이블만 집계 (신규 테이블 · 컬럼 없음). 기존 /dashboard/coffee-chat 응답은 그대로. 개인정보 없음 → access-log 없음
 
 ```mermaid
----
-config:
-  sequence:
-    mirrorActors: false
----
 sequenceDiagram
   autonumber
   actor Client

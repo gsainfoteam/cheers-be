@@ -3,11 +3,6 @@
 CRB-68 · 회사 로고를 S3에 직접 올릴 presigned PUT URL 발급 (어드민)
 
 ```mermaid
----
-config:
-  sequence:
-    mirrorActors: false
----
 sequenceDiagram
   autonumber
   actor Client

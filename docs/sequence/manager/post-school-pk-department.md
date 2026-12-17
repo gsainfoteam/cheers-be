@@ -3,11 +3,6 @@
 CRB-43 · 학과 추가
 
 ```mermaid
----
-config:
-  sequence:
-    mirrorActors: false
----
 sequenceDiagram
   autonumber
   actor Client

@@ -3,11 +3,6 @@
 CRB-10, CRB-38, CRB-86 · 내 정보(구글 프로필 이미지 picture_url 포함), 가입 다음 단계(next_step), 재동의 필요 여부, 유형별 정보
 
 ```mermaid
----
-config:
-  sequence:
-    mirrorActors: false
----
 sequenceDiagram
   autonumber
   actor Client

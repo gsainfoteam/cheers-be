@@ -3,11 +3,6 @@
 CRB-44 · 명함 이미지 presigned GET URL 발급. 열람 기록을 먼저 남기고, 저장에 실패하면 URL을 발급하지 않음
 
 ```mermaid
----
-config:
-  sequence:
-    mirrorActors: false
----
 sequenceDiagram
   autonumber
   actor Client

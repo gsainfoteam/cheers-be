@@ -3,11 +3,6 @@
 CRB-10 · 보낸 refresh token 폐기
 
 ```mermaid
----
-config:
-  sequence:
-    mirrorActors: false
----
 sequenceDiagram
   autonumber
   actor Client

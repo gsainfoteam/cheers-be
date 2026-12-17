@@ -3,11 +3,6 @@
 CRB-37 · CRB-75 · CRB-109 · 재학생 → 현업자 커피챗 요청 저장 + 현업자 연락 설정으로 비동기 알림 (실패한 채널은 스케줄러가 재시도)
 
 ```mermaid
----
-config:
-  sequence:
-    mirrorActors: false
----
 sequenceDiagram
   autonumber
   actor Client

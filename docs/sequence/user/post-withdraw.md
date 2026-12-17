@@ -3,11 +3,6 @@
 CRB-10, CRB-98 · 가입 중(pending)은 1일 유예, 가입 완료(active)는 즉시 탈퇴
 
 ```mermaid
----
-config:
-  sequence:
-    mirrorActors: false
----
 sequenceDiagram
   autonumber
   actor Client

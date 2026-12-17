@@ -3,11 +3,6 @@
 CRB-55 · 재학생 기본정보 입력 화면에 내려줄 고정 관심 분야 목록
 
 ```mermaid
----
-config:
-  sequence:
-    mirrorActors: false
----
 sequenceDiagram
   autonumber
   actor Client

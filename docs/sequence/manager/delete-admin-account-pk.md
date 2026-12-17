@@ -3,11 +3,6 @@
 CRB-35 · 어드민 계정 삭제 (superadmin 전용, 자기 자신 · superadmin은 불가)
 
 ```mermaid
----
-config:
-  sequence:
-    mirrorActors: false
----
 sequenceDiagram
   autonumber
   actor Client

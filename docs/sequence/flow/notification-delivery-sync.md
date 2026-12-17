@@ -3,11 +3,6 @@
 CRB-77 · src/notification/notification-delivery-sync.scheduler.ts · 매분 30초 (Asia/Seoul)
 
 ```mermaid
----
-config:
-  sequence:
-    mirrorActors: false
----
 sequenceDiagram
   autonumber
   participant Scheduler as NotificationDeliverySyncScheduler

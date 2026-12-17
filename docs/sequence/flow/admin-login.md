@@ -3,11 +3,6 @@
 CRB-35 · admin/ 화면과 API 사이의 순서. API 내부는 manager/post-auth-login.md
 
 ```mermaid
----
-config:
-  sequence:
-    mirrorActors: false
----
 sequenceDiagram
   autonumber
   actor Operator

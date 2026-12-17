@@ -3,11 +3,6 @@
 CRB-35 · 현재 매니저 정보. role은 DB의 현재 값
 
 ```mermaid
----
-config:
-  sequence:
-    mirrorActors: false
----
 sequenceDiagram
   autonumber
   actor Client

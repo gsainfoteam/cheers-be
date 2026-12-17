@@ -3,11 +3,6 @@
 CRB-68 · 회사(alias) 목록. 검토가 필요한 회사(needs_review)가 맨 위
 
 ```mermaid
----
-config:
-  sequence:
-    mirrorActors: false
----
 sequenceDiagram
   autonumber
   actor Client

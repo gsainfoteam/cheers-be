@@ -3,11 +3,6 @@
 CRB-36 · 프로세스 생존 확인 (liveness). 의존성을 확인하지 않음
 
 ```mermaid
----
-config:
-  sequence:
-    mirrorActors: false
----
 sequenceDiagram
   autonumber
   actor Client as Kubelet · Client

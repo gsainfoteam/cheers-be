@@ -3,11 +3,6 @@
 CRB-29 · src/user/cleanup.scheduler.ts · 가입 미완료 03:00 / 만료 데이터 03:30 (Asia/Seoul, 탈퇴 스케줄러 04:00과 분리)
 
 ```mermaid
----
-config:
-  sequence:
-    mirrorActors: false
----
 sequenceDiagram
   autonumber
   participant Scheduler as CleanupScheduler

@@ -3,11 +3,6 @@
 CRB-42 · CRB-106 · 받은 요청 상세 (요청 당시 재학생 정보). 수락 단계가 없어 처음 열람부터 재학생 연락처를 내려줌. 처음 열람 시 graduated_viewed_at 기록
 
 ```mermaid
----
-config:
-  sequence:
-    mirrorActors: false
----
 sequenceDiagram
   autonumber
   actor Client

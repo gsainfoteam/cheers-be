@@ -3,11 +3,6 @@
 CRB-36 · 요청을 받을 수 있는지 확인 (readiness). DB 연결을 확인함
 
 ```mermaid
----
-config:
-  sequence:
-    mirrorActors: false
----
 sequenceDiagram
   autonumber
   actor Client as Kubelet · Uptime Kuma

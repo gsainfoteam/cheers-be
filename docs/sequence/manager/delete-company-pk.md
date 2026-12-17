@@ -3,11 +3,6 @@
 CRB-68 · 회사 삭제 (고른 현업자가 없을 때만. 있으면 병합으로 처리)
 
 ```mermaid
----
-config:
-  sequence:
-    mirrorActors: false
----
 sequenceDiagram
   autonumber
   actor Client

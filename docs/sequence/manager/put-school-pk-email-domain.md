@@ -3,11 +3,6 @@
 CRB-43 · 학교의 허용 이메일 도메인 전체 교체 (superadmin 전용)
 
 ```mermaid
----
-config:
-  sequence:
-    mirrorActors: false
----
 sequenceDiagram
   autonumber
   actor Client

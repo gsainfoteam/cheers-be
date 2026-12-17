@@ -3,11 +3,6 @@
 CRB-32 · 명함 사진 등록 = 즉시 인증. 다시 등록하면 이전 명함을 대체 (가입 후 마이페이지에서도)
 
 ```mermaid
----
-config:
-  sequence:
-    mirrorActors: false
----
 sequenceDiagram
   autonumber
   actor Client

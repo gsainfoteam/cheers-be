@@ -3,11 +3,6 @@
 CRB-45 · 커피챗 요청 목록 (읽기 전용). 공유된 연락처는 조회하지 않음
 
 ```mermaid
----
-config:
-  sequence:
-    mirrorActors: false
----
 sequenceDiagram
   autonumber
   actor Client

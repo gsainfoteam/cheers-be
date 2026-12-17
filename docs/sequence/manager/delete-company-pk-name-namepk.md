@@ -3,11 +3,6 @@
 CRB-68 · 회사의 표기(검색어) 삭제 (회사 이름 표기는 삭제 불가)
 
 ```mermaid
----
-config:
-  sequence:
-    mirrorActors: false
----
 sequenceDiagram
   autonumber
   actor Client

@@ -3,11 +3,6 @@
 CRB-6 · 명함 사진을 S3에 직접 올릴 presigned PUT URL 발급 (가입 중인 현업자도 호출)
 
 ```mermaid
----
-config:
-  sequence:
-    mirrorActors: false
----
 sequenceDiagram
   autonumber
   actor Client

@@ -3,11 +3,6 @@
 CRB-84 · 현업자 가입 시 닉네임 중복 확인 (조회만 하며 예약하지 않음, 최종 저장은 POST /api/v1/user/graduated/info)
 
 ```mermaid
----
-config:
-  sequence:
-    mirrorActors: false
----
 sequenceDiagram
   autonumber
   actor Client

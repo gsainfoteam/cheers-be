@@ -3,11 +3,6 @@
 CRB-58 · 관심 분야 정렬 (전체 pk를 원하는 순서로 보냄)
 
 ```mermaid
----
-config:
-  sequence:
-    mirrorActors: false
----
 sequenceDiagram
   autonumber
   actor Client

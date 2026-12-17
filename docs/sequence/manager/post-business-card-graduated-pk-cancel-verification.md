@@ -3,11 +3,6 @@
 CRB-44 · 명함 인증 취소 (superadmin 전용). 재업로드하면 다시 인증됨. 알림 없음
 
 ```mermaid
----
-config:
-  sequence:
-    mirrorActors: false
----
 sequenceDiagram
   autonumber
   actor Client

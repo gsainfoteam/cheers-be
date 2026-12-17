@@ -3,11 +3,6 @@
 CRB-78 · 알림톡 템플릿 목록 (이벤트당 1건, DB 저장본)
 
 ```mermaid
----
-config:
-  sequence:
-    mirrorActors: false
----
 sequenceDiagram
   autonumber
   actor Client

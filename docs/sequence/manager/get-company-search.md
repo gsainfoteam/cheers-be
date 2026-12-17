@@ -3,11 +3,6 @@
 CRB-68 · 어드민 회사 화면의 검색 미리보기. 현업자 입력창 검색(GET /api/v1/company)과 같은 결과
 
 ```mermaid
----
-config:
-  sequence:
-    mirrorActors: false
----
 sequenceDiagram
   autonumber
   actor Client

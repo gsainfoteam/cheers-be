@@ -3,11 +3,6 @@
 CRB-100 · 선배 수신 링크에만 type=graduated를 전달
 
 ```mermaid
----
-config:
-  sequence:
-    mirrorActors: false
----
 sequenceDiagram
   autonumber
   actor Student as 재학생

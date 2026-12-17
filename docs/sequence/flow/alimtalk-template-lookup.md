@@ -3,11 +3,6 @@
 CRB-78 · src/notification/alimtalk.service.ts · 하드코딩된 TEMPLATES 대신 alimtalk_template을 읽고, 인메모리 캐시(TTL 60초)에 둠
 
 ```mermaid
----
-config:
-  sequence:
-    mirrorActors: false
----
 sequenceDiagram
   autonumber
   participant Notification as NotificationService
