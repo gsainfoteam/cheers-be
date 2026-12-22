@@ -605,12 +605,11 @@ describe("StudentService", () => {
       expect(userRepository.findByPkForUpdate).not.toHaveBeenCalled();
     });
 
-    it("requires a name on the first save, and stores it", async () => {
+    it("saves without a name, and fills it when sent later", async () => {
       userRepository.findByPkForUpdate.mockResolvedValue(user({ name: null }));
 
-      await expect(service.saveInfo(userPk, request())).rejects.toThrow(
-        new BadRequestException("Name is required"),
-      );
+      await service.saveInfo(userPk, request());
+      expect(userRepository.fillName).not.toHaveBeenCalled();
 
       await service.saveInfo(userPk, request({ name: "홍길동" }));
       expect(userRepository.fillName).toHaveBeenCalledWith(

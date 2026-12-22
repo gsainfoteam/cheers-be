@@ -426,15 +426,15 @@ describe("GraduatedService", () => {
       expect(userRepository.fillName).not.toHaveBeenCalled();
     });
 
-    it("requires a name when none is stored", async () => {
+    it("saves without a name when none is stored", async () => {
       userRepository.findByPkForUpdate.mockResolvedValue(
         userRow({ name: null }),
       );
 
-      await expect(service.saveInfo(USER_PK, infoRequest())).rejects.toThrow(
-        new BadRequestException("Name is required"),
-      );
-      expect(graduatedProfileRepository.upsert).not.toHaveBeenCalled();
+      await service.saveInfo(USER_PK, infoRequest());
+
+      expect(graduatedProfileRepository.upsert).toHaveBeenCalled();
+      expect(userRepository.fillName).not.toHaveBeenCalled();
     });
 
     it("requires a nickname on the first save", async () => {

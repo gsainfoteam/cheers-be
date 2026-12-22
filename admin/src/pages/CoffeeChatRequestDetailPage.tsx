@@ -59,7 +59,7 @@ export function CoffeeChatRequestDetailPage() {
               <dd>{REQUEST_STATUS_LABELS[request.status]}</dd>
               <dt>재학생</dt>
               <dd>
-                {request.student.name ?? "(이름 삭제됨)"}
+                {request.student.name ?? "(이름 없음)"}
                 {!request.student.active && " · 탈퇴"} /{" "}
                 {request.student.department} ·{" "}
                 <Link to={`/coffee-chats?student_pk=${request.student.pk}`}>

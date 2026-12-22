@@ -19,7 +19,7 @@ import { trim, trimToUndefined } from "@src/global/dto/transforms";
 import { ContactRequestDto } from "@src/user/dto/contact-request.dto";
 
 export class GraduatedInfoRequestDto {
-  /** 내 정보의 name이 null일 때(첫 저장)만 필수. 이미 있으면 무시 */
+  /** 선택 입력. 내 정보의 name이 null일 때만 저장하고, 이미 있으면 무시 */
   @IsOptional()
   @Transform(trim)
   @IsString()
