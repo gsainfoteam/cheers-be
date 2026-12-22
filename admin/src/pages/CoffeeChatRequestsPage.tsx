@@ -126,7 +126,7 @@ export function CoffeeChatRequestsPage() {
                   </td>
                   <td>{REQUEST_STATUS_LABELS[request.status]}</td>
                   <td>
-                    {request.student.name ?? "(이름 삭제됨)"}
+                    {request.student.name ?? "(이름 없음)"}
                     {!request.student.active && " · 탈퇴"} /{" "}
                     {request.student.department}
                   </td>

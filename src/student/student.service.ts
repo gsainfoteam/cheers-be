@@ -115,9 +115,6 @@ export class StudentService {
       if (!user) {
         throw new UnauthorizedException("User not found");
       }
-      if (!user.name && !req.name) {
-        throw new BadRequestException("Name is required");
-      }
 
       const current = await this.findCurrentForSave(
         userPk,
