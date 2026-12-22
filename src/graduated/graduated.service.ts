@@ -107,9 +107,6 @@ export class GraduatedService {
       if (!user) {
         throw new UnauthorizedException("User not found");
       }
-      if (!user.name && !req.name) {
-        throw new BadRequestException("Name is required");
-      }
 
       const found = await this.graduatedRepository.findByUserPkWithProfile(
         userPk,

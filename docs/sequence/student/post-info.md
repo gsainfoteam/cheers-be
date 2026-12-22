@@ -1,6 +1,6 @@
 # POST /api/v1/user/student/info
 
-CRB-31, CRB-52, CRB-38, CRB-43 · 재학생 추가 정보 저장 · 수정 (바뀌었을 때만 새 버전), 이름은 첫 저장 때 입력 후 수정 불가, 연락 설정, 가입 완료 시 토큰 재발급
+CRB-31, CRB-52, CRB-38, CRB-43 · 재학생 추가 정보 저장 · 수정 (바뀌었을 때만 새 버전), 이름은 선택 입력(CRB-117, 비어 있을 때만 저장 · 저장 후 수정 불가), 연락 설정, 가입 완료 시 토큰 재발급
 
 ```mermaid
 sequenceDiagram
@@ -82,10 +82,7 @@ sequenceDiagram
       Service --x Client: 401 User not found
     end
     Note right of Service: 같은 유저의 동시 저장을 직렬화해서 같은 version 을 두 번 insert 하지 않게 하고,<br/>가입 완료(pending → active) 여부를 잠근 행 기준으로 판단
-    alt user.name = null 이고 요청에 name 없음
-      Service --x Client: 400 Name is required
-    end
-    Note right of Service: OAuth 에서 이름을 받지 않으므로 가입 중에는 항상 null → 첫 저장에 필수
+    Note right of Service: 이름은 선택 입력 (CRB-117). 안 보내면 가입을 마쳐도 user.name = null 로 남음.<br/>커피챗 화면 · 알림에서는 '재학생' / '현업자'로 대신 표시
     Service ->> StudentRepository: findByUserPkWithLatestProfile(userPk, tx)
     StudentRepository ->> PostgreSQL: SELECT student + 가장 큰 version 의 student_profile<br/>+ 학과 + 첨부(sort_order 순)
     PostgreSQL -->> StudentRepository: row
@@ -126,7 +123,7 @@ sequenceDiagram
     Service ->> ContactRepository: upsert(toContactRow(userPk, contact), tx)
     ContactRepository ->> PostgreSQL: INSERT coffee_chat_contact ...<br/>ON CONFLICT (user_pk) DO UPDATE SET ..., updated_at = now()
     Note right of PostgreSQL: 연락 설정은 버전 관리 안 함.<br/>끈 방법의 email / phone은 보내도 null로 저장.<br/>CHECK(kakao → phone, email → email)
-    opt user.name = null
+    opt user.name = null 이고 요청에 name 있음
       Service ->> UserRepository: fillName(userPk, name, tx)
       UserRepository ->> PostgreSQL: UPDATE users SET name = COALESCE(name, ?)
       Note right of PostgreSQL: 한 번 저장한 이름은 수정 불가 (이후 보낸 name 은 무시)
