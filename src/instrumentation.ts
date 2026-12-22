@@ -14,6 +14,7 @@ if (otlpEndpoint) {
     otlpEndpoint,
     metricsPort: Number(process.env.METRICS_PORT || 9090),
     ignorePatterns: ["/health", "/health/ready", "/metrics"],
+    pgTableMetrics: true,
   }).catch((error) => {
     console.error("Failed to initialize OpenTelemetry", error);
   });
