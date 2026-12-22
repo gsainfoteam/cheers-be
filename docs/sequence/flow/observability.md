@@ -26,6 +26,8 @@ sequenceDiagram
   App -->> Client: 응답
   Interceptor ->> Interceptor: http_requests_total · duration · in_flight 기록
   Note right of Interceptor: route 라벨은 경로 템플릿 (/cheers/sent/:id)<br/>가드에서 거부된 401 · 403은 인터셉터에 닿지 않아 집계되지 않음<br/>health 요청은 집계됨 (경로 제외 옵션 없음)
+  App ->> App: pg 쿼리마다 db_queries_total · db_query_duration_seconds 기록 (pgTableMetrics)
+  Note right of App: 라벨은 operation(select 등) · model(테이블 이름), 판별하지 못하면 other · unknown
   Note over Client,Tempo: ── metrics 수집 ──
   Prometheus ->> App: GET :9090/metrics (15초 간격, ServiceMonitor)
   App -->> Prometheus: Prometheus 형식 텍스트
