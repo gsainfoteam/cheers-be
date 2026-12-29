@@ -1,0 +1,2 @@
+ALTER TABLE "coffee_chat_report" DROP CONSTRAINT "coffee_chat_report_coffee_chat_request_pk_reporter_user_pk_unique";--> statement-breakpoint
+CREATE INDEX "coffee_chat_report_request_reporter_idx" ON "coffee_chat_report" USING btree ("coffee_chat_request_pk","reporter_user_pk");

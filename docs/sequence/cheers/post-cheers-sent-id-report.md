@@ -1,6 +1,6 @@
 # POST /api/v1/cheers/sent/{id}/report
 
-CRB-121 · 재학생이 커피챗 요청의 현업자를 신고 (연락처 공유 전에도 가능). 요청당 한 번. 신고 대상은 서버가 요청에서 정함
+CRB-121 · 재학생이 커피챗 요청의 현업자를 신고 (연락처 공유 전에도 가능). 같은 요청을 여러 번 신고할 수 있고 건마다 따로 저장 (직전 신고 후 1분 동안은 429). 신고 대상은 서버가 요청에서 정함
 
 CRB-122 · 접수되면 신고 전용 Slack 채널에 접수 사실과 어드민 링크를 알림 (개인정보 없음)
 
@@ -41,19 +41,22 @@ sequenceDiagram
   end
   Note right of Service: 상대가 탈퇴했거나 탈퇴 유예기간 중이어도 접수.<br/>열람 시각(viewed_at)은 바꾸지 않음
   Service ->> CoffeeChatReportRepository: create({ requestPk: id, reporterUserPk: userPk,<br/>  reportedUserPk: graduated_user_pk, reasonCode: reason, detail })
-  CoffeeChatReportRepository ->> PostgreSQL: INSERT coffee_chat_report (status = pending 기본값)<br/>ON CONFLICT (coffee_chat_request_pk, reporter_user_pk) DO NOTHING<br/>RETURNING pk, created_at
-  Note right of PostgreSQL: unique 제약으로 요청당 신고자마다 한 번.<br/>동시에 두 번 눌러도 한 행만 저장
-  CoffeeChatReportRepository -->> Service: row | null
-  alt null (이미 신고함)
-    Service --x Client: 409 Already reported
+  CoffeeChatReportRepository ->> PostgreSQL: BEGIN<br/>SELECT pk FROM coffee_chat_request WHERE pk = ? FOR NO KEY UPDATE
+  Note right of PostgreSQL: 요청 행을 잠가 동시에 두 번 눌러도 한 건만 저장
+  CoffeeChatReportRepository ->> PostgreSQL: SELECT created_at FROM coffee_chat_report<br/>WHERE coffee_chat_request_pk = ? AND reporter_user_pk = ?<br/>AND created_at > NOW() - 1분 ORDER BY created_at DESC LIMIT 1
+  alt 1분 안에 신고한 기록이 있음
+    CoffeeChatReportRepository -->> Service: { retryAvailableAt }
+    Service --x Client: 429 Reported too recently (retry_available_at)
   end
+  CoffeeChatReportRepository ->> PostgreSQL: INSERT coffee_chat_report (status = pending 기본값)<br/>RETURNING pk, created_at → COMMIT
+  CoffeeChatReportRepository -->> Service: row
   Note over Service,Slack: 알림은 응답을 기다리지 않고 보냄 (저장되면 바로 201)
   opt SLACK_REPORT_WEBHOOK_URL이 설정됨
     Service -) SlackService: sendText("[NEW REPORT] 접수 + #lt;ADMIN_BASE_URL#gt;/reports/#lt;신고 id#gt;", channel: report)
     SlackService -) Slack: webhook POST
     Note right of SlackService: ADMIN_BASE_URL이 비어 있으면 링크 없이 보냄
   end
-  Note right of Service: 연결 실패는 error 로그만 남기고 재시도하지 않음 (접수에는 영향 없음).<br/>400 · 403 · 404 · 409로 끝난 요청은 알리지 않음
+  Note right of Service: 연결 실패는 error 로그만 남기고 재시도하지 않음 (접수에는 영향 없음).<br/>400 · 403 · 404 · 429로 끝난 요청은 알리지 않음
   Service -->> Controller: { id, created_at }
   Controller -->> Client: 201 { id, created_at }
 ```

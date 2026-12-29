@@ -74,7 +74,7 @@ describe("커피챗 상대 신고", () => {
     });
   });
 
-  it("양쪽이 한 번씩 신고하면 대상과 함께 저장되고, 두 번째는 409", async () => {
+  it("양쪽이 한 번씩 신고하면 대상과 함께 저장되고, 바로 다시 하면 429", async () => {
     const { graduated, student, graduatedUserPk, studentUserPk, id } =
       await setup();
     expect(await reported(student, `sent/${id}`)).toBe(false);
@@ -88,7 +88,7 @@ describe("커피챗 상대 신고", () => {
     expect(await reported(graduated, `received/${id}`)).toBe(false);
 
     await report(graduated, `received/${id}`, { reason: "abuse" }).expect(201);
-    await report(student, `sent/${id}`, { reason: "other" }).expect(409);
+    await report(student, `sent/${id}`, { reason: "other" }).expect(429);
 
     const rows = await ctx.db.select().from(coffeeChatReport);
     expect(rows).toHaveLength(2);
@@ -108,6 +108,25 @@ describe("커피챗 상대 신고", () => {
         }),
       ]),
     );
+  });
+
+  it("1분이 지나면 같은 요청을 다시 신고할 수 있고 따로 저장", async () => {
+    const { student, id } = await setup();
+    const send = () => report(student, `sent/${id}`, { reason: "abuse" });
+
+    // 동시에 두 번 눌러도 한 건만 저장
+    const both = await Promise.all([send(), send()]);
+    expect(both.map((res) => res.status).sort()).toEqual([201, 429]);
+    expect(
+      both.find((res) => res.status === 429)?.body.retry_available_at,
+    ).toEqual(expect.any(String));
+
+    await ctx.db
+      .update(coffeeChatReport)
+      .set({ createdAt: new Date(Date.now() - 61_000) });
+    await send().expect(201);
+    expect(await ctx.db.select().from(coffeeChatReport)).toHaveLength(2);
+    expect(await reported(student, `sent/${id}`)).toBe(true);
   });
 
   it("없는 사유 · 긴 상세는 400, 남의 요청은 404", async () => {

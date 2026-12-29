@@ -1,7 +1,7 @@
 import {
   BadRequestException,
-  ConflictException,
   ForbiddenException,
+  HttpStatus,
   NotFoundException,
 } from "@nestjs/common";
 import { CheersReportService, ReporterType } from "./cheers-report.service";
@@ -58,13 +58,16 @@ describe("CheersReportService", () => {
       id: "report",
       created_at: "2026-12-29T00:00:00.000Z",
     });
-    expect(coffeeChatReportRepository.create).toHaveBeenCalledWith({
-      coffeeChatRequestPk: "request",
-      reporterUserPk: me,
-      reportedUserPk: other,
-      reasonCode: "abuse",
-      detail: null,
-    });
+    expect(coffeeChatReportRepository.create).toHaveBeenCalledWith(
+      {
+        coffeeChatRequestPk: "request",
+        reporterUserPk: me,
+        reportedUserPk: other,
+        reasonCode: "abuse",
+        detail: null,
+      },
+      60_000,
+    );
   });
 
   it("목록에 없는 사유는 400", async () => {
@@ -84,9 +87,14 @@ describe("CheersReportService", () => {
     expect(coffeeChatReportRepository.create).not.toHaveBeenCalled();
   });
 
-  it("두 번째 신고는 409", async () => {
-    coffeeChatReportRepository.create.mockResolvedValue(null);
-    await expect(report("student", "s")).rejects.toThrow(ConflictException);
+  it("방금 신고한 요청은 429이고 알리지 않음", async () => {
+    const retryAvailableAt = new Date("2026-12-29T00:01:00.000Z");
+    coffeeChatReportRepository.create.mockResolvedValue({ retryAvailableAt });
+    await expect(report("student", "s")).rejects.toMatchObject({
+      status: HttpStatus.TOO_MANY_REQUESTS,
+      response: { retry_available_at: retryAvailableAt },
+    });
+    expect(slackService.sendText).not.toHaveBeenCalled();
   });
 
   it("접수되면 신고 채널에 어드민 링크만 알림", async () => {
