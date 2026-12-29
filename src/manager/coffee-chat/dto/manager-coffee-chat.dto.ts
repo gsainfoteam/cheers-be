@@ -18,11 +18,14 @@ import {
   NotificationEvent,
   NotificationStatus,
 } from "@src/notification/notification.types";
+import { ReportReasonDto } from "@src/cheers/dto/report.dto";
+import type { AdminReportStatus } from "@src/admin-repository/admin-coffee-chat-report.repository";
 import {
   notificationChannel,
   notificationDeliveryStatus,
   notificationEvent,
   notificationStatus,
+  reportStatus,
 } from "@drizzle/schema/enums";
 
 export const COFFEE_CHAT_REQUEST_STATUSES = [
@@ -265,8 +268,6 @@ export class AlimtalkTemplateListDto {
   items: AlimtalkTemplateDto[];
 }
 
-const toTrimmed = ({ value }: { value: unknown }) =>
-  typeof value === "string" ? value.replaceAll("\0", "").trim() : value;
 // 문구는 줄바꿈까지 알리고 템플릿과 같아야 하므로 앞뒤 공백은 지우지 않고 줄바꿈 표기만 맞춤
 const toMessage = ({ value }: { value: unknown }) =>
   typeof value === "string"
@@ -276,7 +277,7 @@ const toMessage = ({ value }: { value: unknown }) =>
 export class UpdateAlimtalkTemplateRequestDto {
   @ApiPropertyOptional({ maxLength: 64 })
   @IsOptional()
-  @Transform(toTrimmed)
+  @Transform(toKeyword)
   @IsString()
   @IsNotEmpty()
   @MaxLength(64)
@@ -284,7 +285,7 @@ export class UpdateAlimtalkTemplateRequestDto {
 
   @ApiPropertyOptional({ maxLength: 50 })
   @IsOptional()
-  @Transform(toTrimmed)
+  @Transform(toKeyword)
   @IsString()
   @IsNotEmpty()
   @MaxLength(50)
@@ -300,9 +301,91 @@ export class UpdateAlimtalkTemplateRequestDto {
 
   @ApiPropertyOptional({ maxLength: 14 })
   @IsOptional()
-  @Transform(toTrimmed)
+  @Transform(toKeyword)
   @IsString()
   @IsNotEmpty()
   @MaxLength(14)
   button_name?: string;
+}
+
+// 커피챗 상대 신고 (CRB-120)
+export const REPORT_MEMO_MAX_LENGTH = 500;
+
+export class CoffeeChatReportListQueryDto extends CreatedPeriodQueryDto {
+  @ApiPropertyOptional({ enum: reportStatus.enumValues })
+  @IsOptional()
+  @IsIn(reportStatus.enumValues)
+  status?: AdminReportStatus;
+
+  /** 이 회원(users.pk)이 받은 신고만 */
+  @IsOptional()
+  @IsUUID()
+  reported_user_pk?: string;
+}
+
+export const REPORT_PARTY_TYPES = ["student", "graduated"] as const;
+
+// 이메일 · 연락처는 넣지 않음. 필요하면 회원 상세에서 봄
+export class CoffeeChatReportPartyDto {
+  user_pk: string;
+
+  @ApiProperty({ enum: REPORT_PARTY_TYPES })
+  type: (typeof REPORT_PARTY_TYPES)[number];
+
+  /** 탈퇴 처리 후에는 null */
+  name: string | null;
+  /** 재학생은 null */
+  nickname: string | null;
+  /** 재학생은 요청 당시 학과, 현업자는 현재 회사 */
+  affiliation: string;
+  /** 탈퇴했거나 탈퇴 유예기간 중이면 false */
+  active: boolean;
+}
+
+export class CoffeeChatReportDto {
+  pk: string;
+
+  @ApiProperty({ enum: reportStatus.enumValues })
+  status: AdminReportStatus;
+
+  reason: ReportReasonDto;
+  reporter: CoffeeChatReportPartyDto;
+  reported: CoffeeChatReportPartyDto;
+  created_at: Date;
+}
+
+export class CoffeeChatReportRequestDto {
+  pk: string;
+  message: string | null;
+  created_at: Date;
+  contact_shared_at: Date | null;
+}
+
+export class CoffeeChatReportDetailDto extends CoffeeChatReportDto {
+  /** 신고자가 적은 상세 내용 */
+  detail: string | null;
+  /** 어드민 처리 메모 */
+  memo: string | null;
+  /** 상태 · 메모를 마지막으로 바꾼 시각 (바꾼 적 없으면 접수 시각) */
+  updated_at: Date;
+  request: CoffeeChatReportRequestDto;
+}
+
+export class UpdateCoffeeChatReportRequestDto {
+  @ApiPropertyOptional({ enum: reportStatus.enumValues })
+  @IsOptional()
+  @IsIn(reportStatus.enumValues)
+  status?: AdminReportStatus;
+
+  /** 빈 문자열이나 null이면 메모를 지움 */
+  @ApiPropertyOptional({
+    maxLength: REPORT_MEMO_MAX_LENGTH,
+    nullable: true,
+    type: String,
+  })
+  @IsOptional()
+  @Transform(toKeyword)
+  @IsString()
+  @MaxLength(REPORT_MEMO_MAX_LENGTH)
+  memo?: string | null;
 }

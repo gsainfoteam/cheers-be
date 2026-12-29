@@ -95,6 +95,9 @@
 | [manager/patch-coffee-chat-alimtalk-template-event.md](manager/patch-coffee-chat-alimtalk-template-event.md)                       | `PATCH /api/manager/v1/coffee-chat/alimtalk-template/{event}`            |
 | [manager/get-coffee-chat-notification-log.md](manager/get-coffee-chat-notification-log.md)                                         | `GET /api/manager/v1/coffee-chat/notification-log`                       |
 | [manager/post-coffee-chat-notification-log-pk-delivery-lookup.md](manager/post-coffee-chat-notification-log-pk-delivery-lookup.md) | `POST /api/manager/v1/coffee-chat/notification-log/{pk}/delivery-lookup` |
+| [manager/get-coffee-chat-report.md](manager/get-coffee-chat-report.md)                                                             | `GET /api/manager/v1/coffee-chat/report`                                 |
+| [manager/get-coffee-chat-report-pk.md](manager/get-coffee-chat-report-pk.md)                                                       | `GET /api/manager/v1/coffee-chat/report/{pk}`                            |
+| [manager/patch-coffee-chat-report-pk.md](manager/patch-coffee-chat-report-pk.md)                                                   | `PATCH /api/manager/v1/coffee-chat/report/{pk}`                          |
 | [manager/get-school.md](manager/get-school.md)                                                                                     | `GET /api/manager/v1/school`                                             |
 | [manager/get-school-pk-department.md](manager/get-school-pk-department.md)                                                         | `GET /api/manager/v1/school/{schoolPk}/department`                       |
 | [manager/post-school-pk-department.md](manager/post-school-pk-department.md)                                                       | `POST /api/manager/v1/school/{schoolPk}/department`                      |

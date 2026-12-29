@@ -27,6 +27,7 @@ export const ADMIN_AUDIT_ACTIONS = [
   "notification_log.delivery_lookup",
   "alimtalk_template.update",
   "dev_user.hard_delete",
+  "coffee_chat_report.update",
 ] as const;
 export type AdminAuditAction = (typeof ADMIN_AUDIT_ACTIONS)[number];
 
@@ -43,6 +44,7 @@ export const ADMIN_AUDIT_TARGET_TYPES = [
   "notification_log",
   "alimtalk_template",
   "user",
+  "coffee_chat_report",
 ] as const;
 export type AdminAuditTargetType = (typeof ADMIN_AUDIT_TARGET_TYPES)[number];
 

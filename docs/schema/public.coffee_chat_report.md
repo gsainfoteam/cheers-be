@@ -13,6 +13,7 @@
 | status | report_status | 'pending'::report_status | false |  |  |  |
 | created_at | timestamp with time zone | now() | false |  |  |  |
 | updated_at | timestamp with time zone | now() | false |  |  |  |
+| admin_memo | varchar(500) |  | true |  |  |  |
 
 ## Constraints
 
@@ -52,6 +53,7 @@ erDiagram
   report_status status
   timestamp_with_time_zone created_at
   timestamp_with_time_zone updated_at
+  varchar_500_ admin_memo
 }
 "public.coffee_chat_request" {
   uuid *pk

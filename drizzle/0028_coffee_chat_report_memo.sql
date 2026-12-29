@@ -1,0 +1,1 @@
+ALTER TABLE "coffee_chat_report" ADD COLUMN "admin_memo" varchar(500);
