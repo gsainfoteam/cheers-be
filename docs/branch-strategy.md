@@ -9,7 +9,7 @@
 | `develop`          | 영구 | 다음 버전 개발 통합. 이슈 브랜치가 여기로 머지된다.                                  |
 | `release/v{M.m}`   | 영구 | 해당 minor 버전의 운영 코드. 최초 배포 후에도 그 버전의 수정은 계속 여기로 모인다.   |
 | `<user>/crb-N`     | 단기 | 일반 이슈 작업. `develop`에서 분기해 `develop`으로 머지.                             |
-| `fix/<user>/crb-N` | 단기 | 운영 중인 버전의 수정. `release/v{M.m}` 끝에서 분기해 release와 develop 양쪽에 머지. |
+| `fix/<user>/crb-N` | 단기 | 운영 중인 버전의 수정. `release/v{M.m}` 끝에서 분기해 release와 develop 양쪽에 반영. |
 
 `fix/` 접두사가 "release에서 분기했다"는 표시다. 이 접두사로 PR 대상 브랜치를 워크플로에서 검사한다. (5장)
 
@@ -87,6 +87,7 @@ gitGraph
 - **반드시 `release/v1.4` 끝에서 분기한다.** `develop`에서 분기하면 아직 출시되지 않은 1.5 커밋이 같이 딸려 들어간다.
 - dev 태그로 stg에서 확인하고, 문제가 없으면 release와 develop **양쪽에 머지**한다.
 - release 쪽 머지 커밋에 prod 태그(패치 번호만 올림)를 붙여 배포한다.
+- develop 쪽 PR이 충돌하면 아래 "develop PR이 충돌할 때"를 따른다.
 
 ```mermaid
 %%{init: {'gitGraph': {'mainBranchName': 'develop'}}}%%
@@ -111,6 +112,20 @@ gitGraph
 
 - 분기한 이후 `release/v1.4`에 다른 변경이 없었다면 머지 결과의 트리는 stg에서 확인한 것과 같다. 이 경우 그대로 prod 태그를 붙인다.
 - 그 사이 `release/v1.4`가 움직였다면 머지 후 한 번 더 dev 태그로 확인하고 prod 태그를 붙인다.
+
+#### develop PR이 충돌할 때
+
+`fix/` 브랜치에서 `develop`으로 바로 올린 PR이 충돌하면, `develop`에서 `<이름>/crb-N`을 분기해 `fix/` 브랜치를 merge하고 거기서 충돌을 푼 뒤 `develop`으로 PR을 올린다. 충돌한 PR은 닫는다.
+
+```bash
+git fetch
+git switch -c <이름>/crb-N origin/develop --no-track
+git merge --no-ff origin/fix/<이름>/crb-N   # 충돌 해결 후 커밋
+```
+
+- `develop`을 `fix/` 브랜치에 merge하지 않는다(GitHub의 "Resolve conflicts" 버튼 포함). 미출시 커밋이 `fix/`에 섞인다.
+- cherry-pick하지 않는다. 같은 변경이 다른 커밋으로 양쪽에 들어가면 다음 PR에서 또 충돌한다.
+- PR은 "Create a merge commit"으로 머지한다. squash와 rebase는 같은 문제를 만든다.
 
 ### 3-4. develop에서 만든 수정이 운영에도 필요할 때 (cherry-pick)
 
@@ -291,5 +306,6 @@ cp .githooks/pre-push .git/hooks/pre-push && chmod +x .git/hooks/pre-push
 - 이 저장소에서 처음 작업을 시작할 때 `git config core.hooksPath`를 확인한다. 비어 있으면 위 설치 명령을 실행한 뒤 작업을 이어간다.
 - worktree를 새로 만든 경우에도 확인한다. `core.hooksPath`는 저장소 설정이라 공유되지만, 설정이 비어 있을 수 있다.
 - 훅이 push를 거부하면 `--no-verify`로 우회하지 말고, 메시지대로 브랜치 이름, 분기 지점, 태그를 고친다.
+- `fix/` 브랜치의 develop PR이 충돌하면 3-3의 "develop PR이 충돌할 때"를 따른다.
 - 브랜치를 만들 때 규칙: 일반 이슈는 `develop`에서 `<이름>/crb-N`, 운영 중인 버전의 수정은 `release/v{M.m}` 끝에서 `fix/<이름>/crb-N`.
 - 운영 코드(release)에 반영해야 할 develop의 수정은 브랜치를 머지하지 않고 cherry-pick한다.

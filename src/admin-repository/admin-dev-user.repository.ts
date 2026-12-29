@@ -2,6 +2,7 @@ import { Injectable } from "@nestjs/common";
 import { count, desc, eq, inArray, or } from "drizzle-orm";
 import { DatabaseService } from "@src/database/database.service";
 import { TxType } from "@src/global/types/tx.types";
+import { coffeeChatReport } from "@drizzle/schema/coffee-chat-report";
 import { coffeeChatContact } from "@drizzle/schema/coffee-chat-contact";
 import { coffeeChatRequest } from "@drizzle/schema/coffee-chat-request";
 import { graduated } from "@drizzle/schema/graduated";
@@ -89,6 +90,7 @@ export class AdminDevUserRepository {
   SELECT pk FROM graduated WHERE user_pk = ?1;
   DELETE FROM notification_log WHERE coffee_chat_request_pk IN
     (SELECT pk FROM coffee_chat_request WHERE student_pk IN (?2) OR graduated_pk IN (?3));
+  DELETE FROM coffee_chat_report WHERE coffee_chat_request_pk IN (위와 같은 요청);
   DELETE FROM coffee_chat_request WHERE student_pk IN (?2) OR graduated_pk IN (?3);
   DELETE FROM student_profile_attachment
     WHERE profile_pk IN (SELECT pk FROM student_profile WHERE student_pk IN (?2)) RETURNING source, url;
@@ -137,6 +139,18 @@ export class AdminDevUserRepository {
       .where(
         inArray(
           notificationLog.coffeeChatRequestPk,
+          tx
+            .select({ pk: coffeeChatRequest.pk })
+            .from(coffeeChatRequest)
+            .where(requestOfUser),
+        ),
+      );
+    // 신고자 · 대상은 요청의 두 당사자라 요청 기준으로 지우면 users 참조도 모두 사라짐
+    await tx
+      .delete(coffeeChatReport)
+      .where(
+        inArray(
+          coffeeChatReport.coffeeChatRequestPk,
           tx
             .select({ pk: coffeeChatRequest.pk })
             .from(coffeeChatRequest)

@@ -73,6 +73,7 @@ const detailRow = (
   message: "궁금합니다",
   attachments: [],
   studentContact: studentContact(),
+  reported: false,
   ...overrides,
 });
 
@@ -288,6 +289,7 @@ describe("CheersGraduatedService", () => {
       expect(result).toEqual({
         id: requestPk,
         message: "궁금합니다",
+        reported: false,
         status: "viewed",
         created_at: createdAt.toISOString(),
         contact_shared_at: null,

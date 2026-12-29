@@ -53,6 +53,9 @@
 | [cheers/get-cheers-received.md](cheers/get-cheers-received.md)                                                                     | `GET /api/v1/cheers/received`                                            |
 | [cheers/get-cheers-received-id.md](cheers/get-cheers-received-id.md)                                                               | `GET /api/v1/cheers/received/{id}`                                       |
 | [cheers/post-cheers-received-id-share-contact.md](cheers/post-cheers-received-id-share-contact.md)                                 | `POST /api/v1/cheers/received/{id}/share-contact`                        |
+| [cheers/post-cheers-sent-id-report.md](cheers/post-cheers-sent-id-report.md)                                                       | `POST /api/v1/cheers/sent/{id}/report`                                   |
+| [cheers/post-cheers-received-id-report.md](cheers/post-cheers-received-id-report.md)                                               | `POST /api/v1/cheers/received/{id}/report`                               |
+| [cheers/get-cheers-report-reasons.md](cheers/get-cheers-report-reasons.md)                                                         | `GET /api/v1/cheers/report-reasons`                                      |
 | [manager/post-auth-login.md](manager/post-auth-login.md)                                                                           | `POST /api/manager/v1/auth/login`                                        |
 | [manager/get-auth-me.md](manager/get-auth-me.md)                                                                                   | `GET /api/manager/v1/auth/me`                                            |
 | [manager/get-admin-account.md](manager/get-admin-account.md)                                                                       | `GET /api/manager/v1/admin-account`                                      |

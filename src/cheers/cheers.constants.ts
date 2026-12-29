@@ -5,6 +5,9 @@ export const MAX_PAGE_SIZE = 50;
 // 커피챗 요청 질문 내용 (trim 후)
 export const MESSAGE_MAX_LENGTH = 200;
 
+// 신고 상세 내용 (trim 후). coffee_chat_report.detail 길이와 같음
+export const REPORT_DETAIL_MAX_LENGTH = 150;
+
 // 재학생이 탈퇴했거나 탈퇴 유예기간 중일 때 받은 요청 목록에서 이름 대신 내려주는 값
 export const WITHDRAWN_STUDENT_REQUEST_LABEL = "탈퇴한 학생의 신청서입니다";
 

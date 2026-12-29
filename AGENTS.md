@@ -30,7 +30,7 @@ bun run test:e2e                   # 포트 55432 의 전용 Postgres 필요
 규칙 전체와 예시는 [docs/branch-strategy.md](docs/branch-strategy.md)에 있습니다. 작업 전에 읽으세요.
 
 - 일반 이슈: `develop`에서 `<이름>/crb-N`을 분기하고 `develop`으로 PR.
-- 운영 중인 버전의 수정: `release/v{M.m}` 끝에서 `fix/<이름>/crb-N`을 분기하고 `release/v{M.m}`과 `develop` 양쪽으로 PR. `develop`에서 분기하면 미출시 커밋이 운영으로 섞입니다.
+- 운영 중인 버전의 수정: `release/v{M.m}` 끝에서 `fix/<이름>/crb-N`을 분기하고 `release/v{M.m}`과 `develop` 양쪽으로 PR. `develop` PR이 충돌하면 `develop`에서 `<이름>/crb-N`을 분기해 `fix/` 브랜치를 merge합니다(cherry-pick 금지). `develop`에서 분기하면 미출시 커밋이 운영으로 섞입니다.
 - `develop`에서 만든 수정이 운영에도 필요하면 브랜치를 머지하지 말고 cherry-pick합니다.
 - 태그: `dev-v*`는 stg, `prod-v*`는 prod 배포입니다. `prod-v{M.m}.{p}`는 `release/v{M.m}`에 포함된 커밋에만 붙입니다. 태그는 사용자가 요청할 때만 만들고 push합니다.
 

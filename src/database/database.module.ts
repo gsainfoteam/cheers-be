@@ -22,6 +22,8 @@ import { CoffeeChatRequestRepository } from "@src/database/repository/coffee-cha
 import { InterestRepository } from "@src/database/repository/interest.repository";
 import { JwtSigningKeyRepository } from "@src/database/repository/jwt-signing-key.repository";
 import { CompanyRepository } from "@src/database/repository/company.repository";
+import { CoffeeChatReportRepository } from "@src/database/repository/coffee-chat-report.repository";
+import { ReportReasonRepository } from "@src/database/repository/report-reason.repository";
 
 const repositories = [
   RefreshTokenRepository,
@@ -44,6 +46,8 @@ const repositories = [
   JwtSigningKeyRepository,
   InterestRepository,
   CompanyRepository,
+  CoffeeChatReportRepository,
+  ReportReasonRepository,
 ];
 
 @Module({

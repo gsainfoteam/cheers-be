@@ -135,6 +135,7 @@ export class CheersGraduatedService {
       status: toRequestStatus({ ...row, graduatedViewedAt: new Date() }),
       created_at: row.createdAt.toISOString(),
       contact_shared_at: row.contactSharedAt?.toISOString() ?? null,
+      reported: row.reported,
       student: {
         name: row.studentName ?? STUDENT_FALLBACK_NAME,
         department: row.departmentName,
