@@ -1,4 +1,5 @@
 import { eq } from "drizzle-orm";
+import { adminAuditLog } from "@drizzle/schema/admin-audit-log";
 import { coffeeChatReport } from "@drizzle/schema/coffee-chat-report";
 import { graduated as graduatedTable } from "@drizzle/schema/graduated";
 import { createE2eApp, E2eContext } from "./support/app";
@@ -6,6 +7,7 @@ import {
   bearer,
   getInfo,
   http,
+  loginManager,
   Session,
   signupGraduated,
   signupStudent,
@@ -117,5 +119,65 @@ describe("커피챗 상대 신고", () => {
     }).expect(400);
     const stranger = await signupStudent(ctx);
     await report(stranger, `sent/${id}`, { reason: "other" }).expect(404);
+  });
+
+  it("어드민이 신고를 보고 상태 · 메모를 바꾸면 감사 로그가 남음", async () => {
+    const { student, studentUserPk, graduatedUserPk, id } = await setup();
+    const { body } = await report(student, `sent/${id}`, {
+      reason: "abuse",
+      detail: "폭언",
+    }).expect(201);
+    const auth = await loginManager(ctx, "admin@gm.gist.ac.kr", "admin");
+    const admin = "/api/manager/v1/coffee-chat/report";
+    await http(ctx)
+      .get(admin)
+      .set("Authorization", bearer(student))
+      .expect(401);
+
+    const list = async (query: object) =>
+      (
+        await http(ctx)
+          .get(admin)
+          .query(query)
+          .set("Authorization", auth)
+          .expect(200)
+      ).body;
+    const all = await list({ reported_user_pk: graduatedUserPk });
+    expect(all.total).toBe(1);
+    expect(all.items[0]).toMatchObject({
+      pk: body.id,
+      status: "pending",
+      reason: { code: "abuse" },
+      reporter: { user_pk: studentUserPk, type: "student", nickname: null },
+      reported: { user_pk: graduatedUserPk, type: "graduated" },
+    });
+    expect((await list({ reported_user_pk: studentUserPk })).total).toBe(0);
+    expect((await list({ status: "resolved" })).total).toBe(0);
+
+    const patch = (data: object) =>
+      http(ctx)
+        .patch(`${admin}/${body.id}`)
+        .set("Authorization", auth)
+        .send(data);
+    await patch({}).expect(400);
+    await patch({ status: "nope" }).expect(400);
+    await patch({ memo: "a".repeat(501) }).expect(400);
+    const updated = await patch({
+      status: "resolved",
+      memo: " 경고함 ",
+    }).expect(200);
+    expect(updated.body).toMatchObject({
+      status: "resolved",
+      memo: "경고함",
+      detail: "폭언",
+      request: { pk: id, message: "질문 있습니다" },
+    });
+    expect((await patch({ memo: "" }).expect(200)).body.memo).toBeNull();
+
+    const logs = await ctx.db
+      .select()
+      .from(adminAuditLog)
+      .where(eq(adminAuditLog.action, "coffee_chat_report.update"));
+    expect(logs).toHaveLength(2);
   });
 });

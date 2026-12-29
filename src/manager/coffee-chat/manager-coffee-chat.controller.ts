@@ -22,6 +22,9 @@ import {
   AligoStatusDto,
   AlimtalkTemplateDto,
   AlimtalkTemplateListDto,
+  CoffeeChatReportDetailDto,
+  CoffeeChatReportDto,
+  CoffeeChatReportListQueryDto,
   CoffeeChatRequestDetailDto,
   CoffeeChatRequestDto,
   CoffeeChatRequestListQueryDto,
@@ -29,6 +32,7 @@ import {
   NotificationLogItemDto,
   NotificationLogListQueryDto,
   UpdateAlimtalkTemplateRequestDto,
+  UpdateCoffeeChatReportRequestDto,
 } from "@src/manager/coffee-chat/dto/manager-coffee-chat.dto";
 import { ManagerCoffeeChatService } from "@src/manager/coffee-chat/manager-coffee-chat.service";
 import { ManagerContext } from "@src/manager/context/manager-context";
@@ -65,6 +69,39 @@ export class ManagerCoffeeChatController {
     @Param("pk", ParseUUIDPipe) pk: string,
   ): Promise<CoffeeChatRequestDetailDto> {
     return this.coffeeChatService.getRequest(pk);
+  }
+
+  /** 커피챗 상대 신고 목록 (최근 접수 순, CRB-120) */
+  @Get("/report")
+  @ApiPageResponse(CoffeeChatReportDto)
+  @ApiErrors({ 400: "query 형식 오류, created_from이 created_to보다 늦음" })
+  async listReports(
+    @Query() query: CoffeeChatReportListQueryDto,
+  ): Promise<PageResponseDto<CoffeeChatReportDto>> {
+    return this.coffeeChatService.listReports(query);
+  }
+
+  /** 커피챗 상대 신고 상세 (CRB-120) */
+  @Get("/report/:pk")
+  @ApiErrors({ 400: "pk 형식 오류", 404: "없는 신고" })
+  async getReport(
+    @Param("pk", ParseUUIDPipe) pk: string,
+  ): Promise<CoffeeChatReportDetailDto> {
+    return this.coffeeChatService.getReport(pk);
+  }
+
+  /** 신고의 처리 상태 · 처리 메모 변경. 이용 제한은 하지 않음 (CRB-120) */
+  @Patch("/report/:pk")
+  @ApiErrors({
+    400: "pk · 본문 형식 오류, 보낸 필드가 없음",
+    404: "없는 신고",
+  })
+  async updateReport(
+    @Param("pk", ParseUUIDPipe) pk: string,
+    @Body() req: UpdateCoffeeChatReportRequestDto,
+    @CurrentManager() manager: ManagerContext,
+  ): Promise<CoffeeChatReportDetailDto> {
+    return this.coffeeChatService.updateReport(pk, req, manager);
   }
 
   /** 알림 발송 결과 목록 (최근 발송 순) */

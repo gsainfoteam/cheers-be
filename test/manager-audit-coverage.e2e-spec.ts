@@ -32,6 +32,8 @@ const AUDITED: Record<string, AdminAuditAction> = {
     "notification_log.delivery_lookup",
   "PATCH /coffee-chat/alimtalk-template/:event": "alimtalk_template.update",
 
+  "PATCH /coffee-chat/report/:pk": "coffee_chat_report.update",
+
   "POST /company": "company.create",
   "PATCH /company/:pk": "company.update",
   "DELETE /company/:pk": "company.delete",

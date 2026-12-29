@@ -25,6 +25,7 @@ export const AUDIT_ACTION_LABELS: Record<string, string> = {
   "business_card.verification_cancel": "명함 인증 취소",
   "notification_log.delivery_lookup": "알림톡 결과 조회",
   "dev_user.hard_delete": "회원 완전탈퇴 (개발용)",
+  "coffee_chat_report.update": "신고 처리",
 };
 
 export const AUDIT_TARGET_TYPE_LABELS: Record<string, string> = {
@@ -38,6 +39,7 @@ export const AUDIT_TARGET_TYPE_LABELS: Record<string, string> = {
   business_card: "현업자 명함",
   notification_log: "알림 발송 결과",
   user: "회원",
+  coffee_chat_report: "신고",
 };
 
 export const ACCESS_TARGET_TYPE_LABELS: Record<string, string> = {

@@ -50,7 +50,7 @@ FK는 모두 `ON DELETE NO ACTION`입니다. 부모 행을 지우기 전에 백�
 | [public.admin_audit_log](public.admin_audit_log.md) | 8 | 어드민의 데이터 변경 기록 (변경 전 · 후 값). 변경과 같은 트랜잭션에서 insert만 함. 대상이 지워져도 남도록 다른 테이블로 FK를 걸지 않음 | BASE TABLE |
 | [public.aligo_alert_state](public.aligo_alert_state.md) | 2 |  | BASE TABLE |
 | [public.alimtalk_template](public.alimtalk_template.md) | 6 |  | BASE TABLE |
-| [public.coffee_chat_report](public.coffee_chat_report.md) | 9 |  | BASE TABLE |
+| [public.coffee_chat_report](public.coffee_chat_report.md) | 10 |  | BASE TABLE |
 | [public.report_reason](public.report_reason.md) | 3 |  | BASE TABLE |
 
 ## Stored procedures and functions
@@ -368,6 +368,7 @@ erDiagram
   report_status status
   timestamp_with_time_zone created_at
   timestamp_with_time_zone updated_at
+  varchar_500_ admin_memo
 }
 "public.report_reason" {
   varchar_64_ code

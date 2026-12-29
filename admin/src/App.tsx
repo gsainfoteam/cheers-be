@@ -20,6 +20,8 @@ import { LoginPage } from "./pages/LoginPage";
 import { AligoStatusPage } from "./pages/AligoStatusPage";
 import { NotificationLogsPage } from "./pages/NotificationLogsPage";
 import { PlaceholderPage } from "./pages/PlaceholderPage";
+import { ReportDetailPage } from "./pages/ReportDetailPage";
+import { ReportsPage } from "./pages/ReportsPage";
 import { UserDetailPage } from "./pages/UserDetailPage";
 import { UsersPage } from "./pages/UsersPage";
 
@@ -61,6 +63,8 @@ export function App() {
           path="coffee-chats/:pk"
           element={<CoffeeChatRequestDetailPage />}
         />
+        <Route path="reports" element={<ReportsPage />} />
+        <Route path="reports/:pk" element={<ReportDetailPage />} />
         <Route path="notification-logs" element={<NotificationLogsPage />} />
         <Route path="aligo-status" element={<AligoStatusPage />} />
         <Route path="business-cards" element={<BusinessCardsPage />} />

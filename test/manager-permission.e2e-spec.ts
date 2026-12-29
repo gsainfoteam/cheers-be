@@ -62,6 +62,9 @@ const ROUTES: Route[] = [
   route("GET", "/user/:pk"),
   route("GET", "/user/:pk/contact"),
 
+  route("GET", "/coffee-chat/report"),
+  route("GET", "/coffee-chat/report/:pk"),
+  route("PATCH", "/coffee-chat/report/:pk"),
   route("GET", "/coffee-chat/request"),
   route("GET", "/coffee-chat/request/:pk"),
   route("GET", "/coffee-chat/notification-log"),
@@ -108,6 +111,7 @@ const UUID_PARAMS: Record<string, string[]> = {
   pk: [
     "/admin-account/",
     "/coffee-chat/request/",
+    "/coffee-chat/report/",
     "/coffee-chat/notification-log/",
   ],
 };
