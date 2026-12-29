@@ -4,7 +4,7 @@ CREATE TABLE "coffee_chat_report" (
 	"coffee_chat_request_pk" uuid NOT NULL,
 	"reporter_user_pk" uuid NOT NULL,
 	"reported_user_pk" uuid NOT NULL,
-	"reason_code" varchar(32) NOT NULL,
+	"reason_code" varchar(64) NOT NULL,
 	"detail" varchar(150),
 	"status" "report_status" DEFAULT 'pending' NOT NULL,
 	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
@@ -13,8 +13,8 @@ CREATE TABLE "coffee_chat_report" (
 );
 --> statement-breakpoint
 CREATE TABLE "report_reason" (
-	"code" varchar(32) PRIMARY KEY NOT NULL,
-	"label" varchar(50) NOT NULL,
+	"code" varchar(64) PRIMARY KEY NOT NULL,
+	"label" varchar(100) NOT NULL,
 	"sort_order" integer NOT NULL
 );
 --> statement-breakpoint

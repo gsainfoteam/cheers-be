@@ -1,6 +1,6 @@
 {
-  "id": "96401af9-fa8f-45b5-b89d-5203c4b2c20b",
-  "prevId": "fe4096cf-7b2b-457b-825e-d133d95994dc",
+  "id": "5c21c298-e31f-41d8-9191-c342e35a455b",
+  "prevId": "78a0b8f2-a768-4ec3-9677-b07a0daad800",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
@@ -353,7 +353,7 @@
         },
         "reason_code": {
           "name": "reason_code",
-          "type": "varchar(32)",
+          "type": "varchar(64)",
           "primaryKey": false,
           "notNull": true
         },
@@ -1450,13 +1450,13 @@
       "columns": {
         "code": {
           "name": "code",
-          "type": "varchar(32)",
+          "type": "varchar(64)",
           "primaryKey": true,
           "notNull": true
         },
         "label": {
           "name": "label",
-          "type": "varchar(50)",
+          "type": "varchar(100)",
           "primaryKey": false,
           "notNull": true
         },

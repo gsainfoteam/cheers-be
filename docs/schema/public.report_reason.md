@@ -4,8 +4,8 @@
 
 | Name | Type | Default | Nullable | Children | Parents | Comment |
 | ---- | ---- | ------- | -------- | -------- | ------- | ------- |
-| code | varchar(32) |  | false | [public.coffee_chat_report](public.coffee_chat_report.md) |  |  |
-| label | varchar(50) |  | false |  |  |  |
+| code | varchar(64) |  | false | [public.coffee_chat_report](public.coffee_chat_report.md) |  |  |
+| label | varchar(100) |  | false |  |  |  |
 | sort_order | integer |  | false |  |  |  |
 
 ## Constraints
@@ -28,8 +28,8 @@ erDiagram
 "public.coffee_chat_report" }o--|| "public.report_reason" : ""
 
 "public.report_reason" {
-  varchar_32_ code
-  varchar_50_ label
+  varchar_64_ code
+  varchar_100_ label
   integer sort_order
 }
 "public.coffee_chat_report" {
@@ -37,7 +37,7 @@ erDiagram
   uuid coffee_chat_request_pk FK
   uuid reporter_user_pk FK
   uuid reported_user_pk FK
-  varchar_32_ reason_code FK
+  varchar_64_ reason_code FK
   varchar_150_ detail
   report_status status
   timestamp_with_time_zone created_at

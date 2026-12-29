@@ -1,5 +1,5 @@
 {
-  "id": "fe4096cf-7b2b-457b-825e-d133d95994dc",
+  "id": "78a0b8f2-a768-4ec3-9677-b07a0daad800",
   "prevId": "1e33fc28-0080-4f23-b599-4db804654dfb",
   "version": "7",
   "dialect": "postgresql",
@@ -353,7 +353,7 @@
         },
         "reason_code": {
           "name": "reason_code",
-          "type": "varchar(32)",
+          "type": "varchar(64)",
           "primaryKey": false,
           "notNull": true
         },
@@ -1450,13 +1450,13 @@
       "columns": {
         "code": {
           "name": "code",
-          "type": "varchar(32)",
+          "type": "varchar(64)",
           "primaryKey": true,
           "notNull": true
         },
         "label": {
           "name": "label",
-          "type": "varchar(50)",
+          "type": "varchar(100)",
           "primaryKey": false,
           "notNull": true
         },
