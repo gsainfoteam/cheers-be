@@ -1,6 +1,6 @@
 # GET /api/v1/cheers/received/{id}
 
-CRB-42 · CRB-106 · 받은 요청 상세 (요청 당시 재학생 정보). 수락 단계가 없어 처음 열람부터 재학생 연락처를 내려줌. 처음 열람 시 graduated_viewed_at 기록
+CRB-42 · CRB-106 · CRB-121 (reported) · 받은 요청 상세 (요청 당시 재학생 정보). 수락 단계가 없어 처음 열람부터 재학생 연락처를 내려줌. 처음 열람 시 graduated_viewed_at 기록
 
 ```mermaid
 sequenceDiagram
@@ -34,7 +34,7 @@ sequenceDiagram
   rect rgba(120, 120, 120, 0.12)
     Note over Client,S3: transaction (DatabaseService.db.transaction)
     Service ->> CoffeeChatRequestRepository: findReceivedByPk(id, userPk, tx)
-    CoffeeChatRequestRepository ->> PostgreSQL: SELECT r.*, sp.interests, sp.activities, d.name, u.name,<br/>isActiveAccount AS student_active, c.*, (첨부 json_agg)<br/>FROM coffee_chat_request r<br/>JOIN graduated g ON g.pk = r.graduated_pk AND g.user_pk = ?<br/>JOIN student_profile sp ON sp.pk = r.student_profile_pk<br/>JOIN department d ON d.pk = sp.department_pk<br/>JOIN student s ON s.pk = r.student_pk<br/>JOIN users u ON u.pk = s.user_pk<br/>LEFT JOIN coffee_chat_contact c ON c.user_pk = s.user_pk<br/>WHERE r.pk = ?
+    CoffeeChatRequestRepository ->> PostgreSQL: SELECT r.*, sp.interests, sp.activities, d.name, u.name,<br/>isActiveAccount AS student_active, c.*, (첨부 json_agg),<br/>EXISTS(coffee_chat_report, reporter_user_pk = 나) AS reported<br/>FROM coffee_chat_request r<br/>JOIN graduated g ON g.pk = r.graduated_pk AND g.user_pk = ?<br/>JOIN student_profile sp ON sp.pk = r.student_profile_pk<br/>JOIN department d ON d.pk = sp.department_pk<br/>JOIN student s ON s.pk = r.student_pk<br/>JOIN users u ON u.pk = s.user_pk<br/>LEFT JOIN coffee_chat_contact c ON c.user_pk = s.user_pk<br/>WHERE r.pk = ?
     Note right of PostgreSQL: 내가 받은 요청만 (다른 현업자의 요청은 없는 것으로 봄).<br/>학과 · 관심 분야 · 활동 · 첨부는 요청 당시 버전, 연락처는 현재 값
     CoffeeChatRequestRepository -->> Service: row | null
     alt 요청 없음 또는 내가 받은 요청이 아님
@@ -59,5 +59,5 @@ sequenceDiagram
   Note right of Service: S3 서명은 트랜잭션 밖에서 처리해 DB 연결을 오래 잡지 않음
   Service ->> Service: status 계산 ("viewed" | "contact_shared")<br/>student.email = c.email_enabled ? c.email : null<br/>student.phone = c.kakao_enabled ? c.phone : null<br/>(재학생의 현재 연락 설정에서 고른 값. 설정이 없거나 희망하지 않음이면 null)<br/>activities, attachments는 없으면 []
   Service -->> Controller: ReceivedRequestDetailDto
-  Controller -->> Client: 200 { id, message, status, created_at, contact_shared_at,<br/>student: { name, department, interests, activities, attachments, email, phone } }
+  Controller -->> Client: 200 { id, message, status, created_at, contact_shared_at,<br/>student: { name, department, interests, activities, attachments, email, phone }, reported }
 ```

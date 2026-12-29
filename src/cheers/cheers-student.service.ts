@@ -233,6 +233,7 @@ export class CheersStudentService {
         company_logo_url: logoKey ? (logoUrls.get(logoKey) ?? null) : null,
         links: row.graduatedActive ? (row.graduated.links ?? []) : [],
       },
+      reported: row.reported,
       shared_contact: row.contactSharedAt
         ? {
             // 탈퇴 처리 후에는 이름이 지워지고, 유예기간 중에는 다른 회원에게 보이지 않아야 함

@@ -1,0 +1,54 @@
+# POST /api/v1/cheers/received/{id}/report
+
+CRB-121 · 현업자가 커피챗 요청의 재학생을 신고. 요청당 한 번. 신고 대상은 서버가 요청에서 정함
+
+```mermaid
+sequenceDiagram
+  autonumber
+  actor Client
+  participant Guard as UserGuard<br/>+ UserTypeGuard
+  participant Pipe as ParseUUIDPipe<br/>+ ValidationPipe
+  participant Controller as CheersReportController
+  participant Service as CheersReportService
+  participant GraduatedRepository
+  participant ReportReasonService
+  participant CoffeeChatRequestRepository
+  participant CoffeeChatReportRepository
+  participant PostgreSQL@{ "type": "database" }
+
+  Client ->> Guard: POST /api/v1/cheers/received/#lt;id#gt;/report { reason, detail? }<br/>Authorization: Bearer #lt;access token#gt;
+  Note over Client,Guard: ref: UserGuard, UserTypeGuard — flow/auth-guards.md<br/>@UserTypes(["graduated"])<br/>401 Missing access token / Token expired / Invalid token<br/>403 Signup is not completed / User type not allowed
+  Guard ->> Pipe: 통과
+  alt id가 UUID 형식이 아님, reason이 없음, detail이 150자 초과
+    Pipe --x Client: 400 (class-validator 메시지)
+  end
+  Note right of Pipe: reason은 문자열(32자 이하), detail은 앞뒤 공백을 지운 뒤 검사. 없거나 빈 문자열이면 null로 저장
+  Pipe ->> Controller: report(id, body, user)
+  Controller ->> Service: report(userPk, id, body)
+  Service ->> ReportReasonService: has(reason)
+  alt 메모리의 사유 목록에 없는 code
+    Service --x Client: 400 Unknown report reason
+  end
+  Service ->> GraduatedRepository: findByUserPk(userPk)
+  GraduatedRepository ->> PostgreSQL: SELECT graduated WHERE user_pk = ?
+  PostgreSQL -->> GraduatedRepository: row
+  alt verified_at = NULL (명함 인증 취소)
+    Service --x Client: 403 Business card verification is required
+  end
+  Service ->> CoffeeChatRequestRepository: findParticipants(id)
+  CoffeeChatRequestRepository ->> PostgreSQL: SELECT s.user_pk AS student_user_pk, g.user_pk AS graduated_user_pk<br/>FROM coffee_chat_request r JOIN student s JOIN graduated g<br/>WHERE r.pk = ?
+  CoffeeChatRequestRepository -->> Service: row | null
+  alt 요청 없음 또는 내가 받은 요청이 아님
+    Service --x Client: 404 Coffee chat request not found
+  end
+  Note right of Service: 상대가 탈퇴했거나 탈퇴 유예기간 중이어도 접수.<br/>열람 시각(viewed_at)은 바꾸지 않음
+  Service ->> CoffeeChatReportRepository: create({ requestPk: id, reporterUserPk: userPk,<br/>  reportedUserPk: student_user_pk, reasonCode: reason, detail })
+  CoffeeChatReportRepository ->> PostgreSQL: INSERT coffee_chat_report (status = pending 기본값)<br/>ON CONFLICT (coffee_chat_request_pk, reporter_user_pk) DO NOTHING<br/>RETURNING pk, created_at
+  Note right of PostgreSQL: unique 제약으로 요청당 신고자마다 한 번.<br/>동시에 두 번 눌러도 한 행만 저장
+  CoffeeChatReportRepository -->> Service: row | null
+  alt null (이미 신고함)
+    Service --x Client: 409 Already reported
+  end
+  Service -->> Controller: { id, created_at }
+  Controller -->> Client: 201 { id, created_at }
+```
