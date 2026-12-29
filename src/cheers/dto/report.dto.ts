@@ -1,6 +1,7 @@
 import { Transform } from "class-transformer";
 import { IsNotEmpty, IsOptional, IsString, MaxLength } from "class-validator";
 import { REPORT_DETAIL_MAX_LENGTH } from "@src/cheers/cheers.constants";
+import { ErrorResponseDto } from "@src/global/dto/error-response.dto";
 
 export class CreateReportDto {
   /** GET /api/v1/cheers/report-reasons 의 code */
@@ -32,4 +33,9 @@ export class ReportReasonDto {
 
 export class ReportReasonListDto {
   reasons: ReportReasonDto[];
+}
+
+export class ReportRateLimitErrorDto extends ErrorResponseDto {
+  /** 다시 신고할 수 있는 시각 */
+  retry_available_at: Date;
 }

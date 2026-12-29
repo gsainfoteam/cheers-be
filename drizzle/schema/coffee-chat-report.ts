@@ -1,4 +1,4 @@
-import { pgTable, timestamp, unique, uuid, varchar } from "drizzle-orm/pg-core";
+import { index, pgTable, timestamp, uuid, varchar } from "drizzle-orm/pg-core";
 import { coffeeChatRequest } from "./coffee-chat-request";
 import { reportStatus } from "./enums";
 import { reportReason } from "./report-reason";
@@ -16,11 +16,11 @@ CREATE TABLE "coffee_chat_report" (
     "status"                 report_status            NOT NULL DEFAULT 'pending',
     "admin_memo"             varchar(500)             NULL,
     "created_at"             timestamp with time zone NOT NULL DEFAULT NOW(),
-    "updated_at"             timestamp with time zone NOT NULL DEFAULT NOW(),
-    UNIQUE ("coffee_chat_request_pk", "reporter_user_pk")
+    "updated_at"             timestamp with time zone NOT NULL DEFAULT NOW()
 );
+CREATE INDEX ON "coffee_chat_report" ("coffee_chat_request_pk", "reporter_user_pk");
 */
-// 커피챗 상대 신고 (CRB-121). 요청 하나에 신고자마다 한 번
+// 커피챗 상대 신고 (CRB-121). 같은 요청을 여러 번 신고할 수 있고 건마다 따로 저장
 export const coffeeChatReport = pgTable(
   "coffee_chat_report",
   {
@@ -49,5 +49,10 @@ export const coffeeChatReport = pgTable(
       .notNull()
       .defaultNow(),
   },
-  (table) => [unique().on(table.coffeeChatRequestPk, table.reporterUserPk)],
+  (table) => [
+    index("coffee_chat_report_request_reporter_idx").on(
+      table.coffeeChatRequestPk,
+      table.reporterUserPk,
+    ),
+  ],
 );
