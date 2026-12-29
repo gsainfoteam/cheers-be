@@ -3,8 +3,12 @@ import {
   ConflictException,
   ForbiddenException,
   Injectable,
+  Logger,
   NotFoundException,
+  OnModuleInit,
 } from "@nestjs/common";
+import { ConfigService } from "@nestjs/config";
+import { SlackService } from "nestjs-slack";
 import { CoffeeChatReportRepository } from "@src/database/repository/coffee-chat-report.repository";
 import { CoffeeChatRequestRepository } from "@src/database/repository/coffee-chat-request.repository";
 import { GraduatedRepository } from "@src/database/repository/graduated.repository";
@@ -15,13 +19,36 @@ import { ReportReasonService } from "./report-reason.service";
 export type ReporterType = "student" | "graduated";
 
 @Injectable()
-export class CheersReportService {
+export class CheersReportService implements OnModuleInit {
+  private readonly logger = new Logger(CheersReportService.name);
+  private readonly webhookUrl?: string;
+  private readonly adminBaseUrl?: string;
+
   constructor(
     private readonly reportReasonService: ReportReasonService,
     private readonly coffeeChatRequestRepository: CoffeeChatRequestRepository,
     private readonly coffeeChatReportRepository: CoffeeChatReportRepository,
     private readonly graduatedRepository: GraduatedRepository,
-  ) {}
+    configService: ConfigService,
+    private readonly slackService: SlackService,
+  ) {
+    this.webhookUrl = configService.get<string>("SLACK_REPORT_WEBHOOK_URL");
+    this.adminBaseUrl = configService.get<string>("ADMIN_BASE_URL");
+  }
+
+  // 신고 알림 설정이 비어 있으면 기동 때 한 번 bug 채널에 알림 (CRB-122)
+  onModuleInit(): void {
+    const missing = [
+      !this.webhookUrl && "SLACK_REPORT_WEBHOOK_URL",
+      !this.adminBaseUrl && "ADMIN_BASE_URL",
+    ].filter(Boolean);
+    if (missing.length > 0) {
+      this.send(
+        "bug",
+        `*[CONFIG]* 커피챗 신고 알림 환경 변수가 비어 있습니다: ${missing.join(", ")}`,
+      );
+    }
+  }
 
   async report(
     reporterType: ReporterType,
@@ -63,6 +90,22 @@ export class CheersReportService {
       throw new ConflictException("Already reported");
     }
 
+    this.notify(created.pk);
     return { id: created.pk, created_at: created.createdAt.toISOString() };
+  }
+
+  // 접수 사실과 어드민 링크만 알림 (CRB-122). 개인정보는 넣지 않고, 응답이 늦어지지 않게 기다리지 않음
+  private notify(reportPk: string): void {
+    if (!this.webhookUrl) return;
+    const link = this.adminBaseUrl
+      ? `\n${this.adminBaseUrl}/reports/${reportPk}`
+      : "";
+    this.send("report", `*[NEW REPORT]* 커피챗 신고가 접수됐습니다.${link}`);
+  }
+
+  private send(channel: "report" | "bug", text: string): void {
+    this.slackService.sendText(text, { channel }).catch((err) => {
+      this.logger.error("Failed to send Slack notification", err);
+    });
   }
 }

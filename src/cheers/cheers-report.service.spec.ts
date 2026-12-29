@@ -11,17 +11,31 @@ describe("CheersReportService", () => {
   const coffeeChatRequestRepository = { findParticipants: jest.fn() };
   const coffeeChatReportRepository = { create: jest.fn() };
   const graduatedRepository = { findByUserPk: jest.fn() };
-  const service = new CheersReportService(
-    reportReasonService as never,
-    coffeeChatRequestRepository as never,
-    coffeeChatReportRepository as never,
-    graduatedRepository as never,
-  );
+  const configService = { get: jest.fn() };
+  const slackService = { sendText: jest.fn() };
+  const env = (values: Record<string, string>) =>
+    configService.get.mockImplementation((key: string) => values[key]);
+  const create = () =>
+    new CheersReportService(
+      reportReasonService as never,
+      coffeeChatRequestRepository as never,
+      coffeeChatReportRepository as never,
+      graduatedRepository as never,
+      configService as never,
+      slackService as never,
+    );
+  let service: CheersReportService;
   const report = (type: ReporterType, userPk: string, detail?: string) =>
     service.report(type, userPk, "request", { reason: "abuse", detail });
 
   beforeEach(() => {
     jest.resetAllMocks();
+    env({
+      SLACK_REPORT_WEBHOOK_URL: "https://hooks.slack.test/report",
+      ADMIN_BASE_URL: "https://cheers.test/admin",
+    });
+    slackService.sendText.mockResolvedValue(undefined);
+    service = create();
     reportReasonService.has.mockReturnValue(true);
     graduatedRepository.findByUserPk.mockResolvedValue({
       verifiedAt: new Date(),
@@ -73,5 +87,33 @@ describe("CheersReportService", () => {
   it("두 번째 신고는 409", async () => {
     coffeeChatReportRepository.create.mockResolvedValue(null);
     await expect(report("student", "s")).rejects.toThrow(ConflictException);
+  });
+
+  it("접수되면 신고 채널에 어드민 링크만 알림", async () => {
+    await report("student", "s", "개인정보가 담긴 상세");
+    expect(slackService.sendText.mock.calls).toEqual([
+      [
+        "*[NEW REPORT]* 커피챗 신고가 접수됐습니다.\nhttps://cheers.test/admin/reports/report",
+        { channel: "report" },
+      ],
+    ]);
+  });
+
+  it("환경 변수가 없으면 기동 때 bug 채널에 한 번 알림", async () => {
+    env({});
+    service = create();
+    service.onModuleInit();
+    await report("student", "s");
+    expect(slackService.sendText.mock.calls).toEqual([
+      [
+        expect.stringContaining("SLACK_REPORT_WEBHOOK_URL, ADMIN_BASE_URL"),
+        { channel: "bug" },
+      ],
+    ]);
+  });
+
+  it("Slack 발송이 실패해도 신고는 접수", async () => {
+    slackService.sendText.mockRejectedValue(new Error("down"));
+    await expect(report("student", "s")).resolves.toHaveProperty("id");
   });
 });

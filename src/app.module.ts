@@ -50,6 +50,10 @@ import { AdminCompanyModule } from "@src/manager/company/admin-company.module";
             name: "bug",
             url: configService.get<string>("SLACK_WEBHOOK_URL"),
           },
+          {
+            name: "report",
+            url: configService.get<string>("SLACK_REPORT_WEBHOOK_URL"),
+          },
         ],
         defaultChannel: "bug",
       }),
