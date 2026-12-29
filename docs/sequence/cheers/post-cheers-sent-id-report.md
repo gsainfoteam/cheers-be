@@ -21,7 +21,7 @@ sequenceDiagram
   alt id가 UUID 형식이 아님, reason이 없음, detail이 150자 초과
     Pipe --x Client: 400 (class-validator 메시지)
   end
-  Note right of Pipe: reason은 문자열(32자 이하), detail은 앞뒤 공백을 지운 뒤 검사. 없거나 빈 문자열이면 null로 저장
+  Note right of Pipe: reason은 문자열(64자 이하), detail은 앞뒤 공백을 지운 뒤 검사. 없거나 빈 문자열이면 null로 저장
   Pipe ->> Controller: report(id, body, user)
   Controller ->> Service: report(userPk, id, body)
   Service ->> ReportReasonService: has(reason)

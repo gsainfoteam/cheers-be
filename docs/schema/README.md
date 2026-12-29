@@ -363,15 +363,15 @@ erDiagram
   uuid coffee_chat_request_pk FK
   uuid reporter_user_pk FK
   uuid reported_user_pk FK
-  varchar_32_ reason_code FK
+  varchar_64_ reason_code FK
   varchar_150_ detail
   report_status status
   timestamp_with_time_zone created_at
   timestamp_with_time_zone updated_at
 }
 "public.report_reason" {
-  varchar_32_ code
-  varchar_50_ label
+  varchar_64_ code
+  varchar_100_ label
   integer sort_order
 }
 ```

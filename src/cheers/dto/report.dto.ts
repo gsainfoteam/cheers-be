@@ -6,7 +6,7 @@ export class CreateReportDto {
   /** GET /api/v1/cheers/report-reasons 의 code */
   @IsString()
   @IsNotEmpty()
-  @MaxLength(32)
+  @MaxLength(64)
   reason: string;
 
   /** 상세 내용. 앞뒤 공백을 지운 뒤 검사하며, 빈 값은 없는 것으로 저장 */

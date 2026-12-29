@@ -11,7 +11,7 @@ CREATE TABLE "coffee_chat_report" (
     "coffee_chat_request_pk" uuid                     NOT NULL REFERENCES "coffee_chat_request" ("pk"),
     "reporter_user_pk"       uuid                     NOT NULL REFERENCES "users" ("pk"),
     "reported_user_pk"       uuid                     NOT NULL REFERENCES "users" ("pk"),
-    "reason_code"            varchar(32)              NOT NULL REFERENCES "report_reason" ("code"),
+    "reason_code"            varchar(64)              NOT NULL REFERENCES "report_reason" ("code"),
     "detail"                 varchar(150)             NULL,
     "status"                 report_status            NOT NULL DEFAULT 'pending',
     "created_at"             timestamp with time zone NOT NULL DEFAULT NOW(),
@@ -33,7 +33,7 @@ export const coffeeChatReport = pgTable(
     reportedUserPk: uuid("reported_user_pk")
       .notNull()
       .references(() => users.pk),
-    reasonCode: varchar("reason_code", { length: 32 })
+    reasonCode: varchar("reason_code", { length: 64 })
       .notNull()
       .references(() => reportReason.code),
     detail: varchar("detail", { length: 150 }),

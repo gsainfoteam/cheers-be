@@ -8,7 +8,7 @@
 | coffee_chat_request_pk | uuid |  | false |  | [public.coffee_chat_request](public.coffee_chat_request.md) |  |
 | reporter_user_pk | uuid |  | false |  | [public.users](public.users.md) |  |
 | reported_user_pk | uuid |  | false |  | [public.users](public.users.md) |  |
-| reason_code | varchar(32) |  | false |  | [public.report_reason](public.report_reason.md) |  |
+| reason_code | varchar(64) |  | false |  | [public.report_reason](public.report_reason.md) |  |
 | detail | varchar(150) |  | true |  |  |  |
 | status | report_status | 'pending'::report_status | false |  |  |  |
 | created_at | timestamp with time zone | now() | false |  |  |  |
@@ -47,7 +47,7 @@ erDiagram
   uuid coffee_chat_request_pk FK
   uuid reporter_user_pk FK
   uuid reported_user_pk FK
-  varchar_32_ reason_code FK
+  varchar_64_ reason_code FK
   varchar_150_ detail
   report_status status
   timestamp_with_time_zone created_at
@@ -81,8 +81,8 @@ erDiagram
   varchar_2048_ picture_url
 }
 "public.report_reason" {
-  varchar_32_ code
-  varchar_50_ label
+  varchar_64_ code
+  varchar_100_ label
   integer sort_order
 }
 ```
