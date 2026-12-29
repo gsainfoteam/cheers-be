@@ -20,6 +20,7 @@ sequenceDiagram
   participant SlackService
   participant Slack as Slack
 
+  Note over Service,Slack: 서버 시작 때 SLACK_REPORT_WEBHOOK_URL · ADMIN_BASE_URL을 읽어 둠.<br/>비어 있으면 그때 한 번 bug 채널에 변수 이름을 알림
   Client ->> Guard: POST /api/v1/cheers/received/#lt;id#gt;/report { reason, detail? }<br/>Authorization: Bearer #lt;access token#gt;
   Note over Client,Guard: ref: UserGuard, UserTypeGuard — flow/auth-guards.md<br/>@UserTypes(["graduated"])<br/>401 Missing access token / Token expired / Invalid token<br/>403 Signup is not completed / User type not allowed
   Guard ->> Pipe: 통과
@@ -58,10 +59,6 @@ sequenceDiagram
     Service -) SlackService: sendText("[NEW REPORT] 접수 + #lt;ADMIN_BASE_URL#gt;/reports/#lt;신고 id#gt;", channel: report)
     SlackService -) Slack: webhook POST
     Note right of SlackService: ADMIN_BASE_URL이 비어 있으면 링크 없이 보냄
-  end
-  opt SLACK_REPORT_WEBHOOK_URL 또는 ADMIN_BASE_URL이 비어 있음
-    Service -) SlackService: sendText("신고 접수, 비어 있는 환경 변수 이름", channel: bug)
-    SlackService -) Slack: webhook POST (bug 채널)
   end
   Note right of Service: 연결 실패는 error 로그만 남기고 재시도하지 않음 (접수에는 영향 없음).<br/>400 · 403 · 404 · 409로 끝난 요청은 알리지 않음
   Service -->> Controller: { id, created_at }

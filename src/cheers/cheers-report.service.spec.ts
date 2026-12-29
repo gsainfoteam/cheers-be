@@ -15,14 +15,16 @@ describe("CheersReportService", () => {
   const slackService = { sendText: jest.fn() };
   const env = (values: Record<string, string>) =>
     configService.get.mockImplementation((key: string) => values[key]);
-  const service = new CheersReportService(
-    reportReasonService as never,
-    coffeeChatRequestRepository as never,
-    coffeeChatReportRepository as never,
-    graduatedRepository as never,
-    configService as never,
-    slackService as never,
-  );
+  const create = () =>
+    new CheersReportService(
+      reportReasonService as never,
+      coffeeChatRequestRepository as never,
+      coffeeChatReportRepository as never,
+      graduatedRepository as never,
+      configService as never,
+      slackService as never,
+    );
+  let service: CheersReportService;
   const report = (type: ReporterType, userPk: string, detail?: string) =>
     service.report(type, userPk, "request", { reason: "abuse", detail });
 
@@ -33,6 +35,7 @@ describe("CheersReportService", () => {
       ADMIN_BASE_URL: "https://cheers.test/admin",
     });
     slackService.sendText.mockResolvedValue(undefined);
+    service = create();
     reportReasonService.has.mockReturnValue(true);
     graduatedRepository.findByUserPk.mockResolvedValue({
       verifiedAt: new Date(),
@@ -96,8 +99,10 @@ describe("CheersReportService", () => {
     ]);
   });
 
-  it("환경 변수가 없으면 bug 채널에 알림", async () => {
+  it("환경 변수가 없으면 기동 때 bug 채널에 한 번 알림", async () => {
     env({});
+    service = create();
+    service.onModuleInit();
     await report("student", "s");
     expect(slackService.sendText.mock.calls).toEqual([
       [

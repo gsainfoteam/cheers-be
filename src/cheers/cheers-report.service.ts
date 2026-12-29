@@ -5,6 +5,7 @@ import {
   Injectable,
   Logger,
   NotFoundException,
+  OnModuleInit,
 } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { SlackService } from "nestjs-slack";
@@ -18,17 +19,36 @@ import { ReportReasonService } from "./report-reason.service";
 export type ReporterType = "student" | "graduated";
 
 @Injectable()
-export class CheersReportService {
+export class CheersReportService implements OnModuleInit {
   private readonly logger = new Logger(CheersReportService.name);
+  private readonly webhookUrl?: string;
+  private readonly adminBaseUrl?: string;
 
   constructor(
     private readonly reportReasonService: ReportReasonService,
     private readonly coffeeChatRequestRepository: CoffeeChatRequestRepository,
     private readonly coffeeChatReportRepository: CoffeeChatReportRepository,
     private readonly graduatedRepository: GraduatedRepository,
-    private readonly configService: ConfigService,
+    configService: ConfigService,
     private readonly slackService: SlackService,
-  ) {}
+  ) {
+    this.webhookUrl = configService.get<string>("SLACK_REPORT_WEBHOOK_URL");
+    this.adminBaseUrl = configService.get<string>("ADMIN_BASE_URL");
+  }
+
+  // 신고 알림 설정이 비어 있으면 기동 때 한 번 bug 채널에 알림 (CRB-122)
+  onModuleInit(): void {
+    const missing = [
+      !this.webhookUrl && "SLACK_REPORT_WEBHOOK_URL",
+      !this.adminBaseUrl && "ADMIN_BASE_URL",
+    ].filter(Boolean);
+    if (missing.length > 0) {
+      this.send(
+        "bug",
+        `*[CONFIG]* 커피챗 신고 알림 환경 변수가 비어 있습니다: ${missing.join(", ")}`,
+      );
+    }
+  }
 
   async report(
     reporterType: ReporterType,
@@ -76,26 +96,11 @@ export class CheersReportService {
 
   // 접수 사실과 어드민 링크만 알림 (CRB-122). 개인정보는 넣지 않고, 응답이 늦어지지 않게 기다리지 않음
   private notify(reportPk: string): void {
-    const webhookUrl = this.configService.get<string>(
-      "SLACK_REPORT_WEBHOOK_URL",
-    );
-    const adminBaseUrl = this.configService.get<string>("ADMIN_BASE_URL");
-
-    if (webhookUrl) {
-      const link = adminBaseUrl ? `\n${adminBaseUrl}/reports/${reportPk}` : "";
-      this.send("report", `*[NEW REPORT]* 커피챗 신고가 접수됐습니다.${link}`);
-    }
-
-    const missing = [
-      !webhookUrl && "SLACK_REPORT_WEBHOOK_URL",
-      !adminBaseUrl && "ADMIN_BASE_URL",
-    ].filter(Boolean);
-    if (missing.length > 0) {
-      this.send(
-        "bug",
-        `*[NEW REPORT]* 커피챗 신고가 접수됐지만 환경 변수가 비어 있습니다: ${missing.join(", ")}`,
-      );
-    }
+    if (!this.webhookUrl) return;
+    const link = this.adminBaseUrl
+      ? `\n${this.adminBaseUrl}/reports/${reportPk}`
+      : "";
+    this.send("report", `*[NEW REPORT]* 커피챗 신고가 접수됐습니다.${link}`);
   }
 
   private send(channel: "report" | "bug", text: string): void {

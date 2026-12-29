@@ -41,6 +41,8 @@ Object.assign(process.env, {
   CORS_ALLOWED_ORIGINS: "http://localhost:5173",
   WEB_BASE_URL: "http://localhost:5173",
   SLACK_WEBHOOK_URL: "http://127.0.0.1:9/e2e-slack",
+  SLACK_REPORT_WEBHOOK_URL: "http://127.0.0.1:9/e2e-slack-report",
+  ADMIN_BASE_URL: "http://localhost:3000/admin",
   ACCESS_TOKEN_EXPIRES_IN: "1h",
   REFRESH_TOKEN_EXPIRE_DAYS: "30",
   WITHDRAWAL_GRACE_DAYS: "30",
