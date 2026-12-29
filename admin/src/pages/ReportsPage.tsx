@@ -23,49 +23,51 @@ export function ReportsPage() {
     <>
       <PendingReports />
 
-      <div className="page-header">
-        <h2>전체 신고</h2>
-      </div>
+      <section className="detail-section">
+        <div className="page-header">
+          <h2>전체 신고</h2>
+        </div>
 
-      <form key={formKey} className="inline-form" onSubmit={search}>
-        <select name="status" defaultValue={read("status")} aria-label="상태">
-          <option value="">전체 상태</option>
-          {Object.entries(REPORT_STATUS_LABELS).map(([value, label]) => (
-            <option key={value} value={value}>
-              {label}
-            </option>
-          ))}
-        </select>
-        <input
-          type="date"
-          name="from"
-          defaultValue={read("from")}
-          aria-label="접수일 시작"
+        <form key={formKey} className="inline-form" onSubmit={search}>
+          <select name="status" defaultValue={read("status")} aria-label="상태">
+            <option value="">전체 상태</option>
+            {Object.entries(REPORT_STATUS_LABELS).map(([value, label]) => (
+              <option key={value} value={value}>
+                {label}
+              </option>
+            ))}
+          </select>
+          <input
+            type="date"
+            name="from"
+            defaultValue={read("from")}
+            aria-label="접수일 시작"
+          />
+          <input
+            type="date"
+            name="to"
+            defaultValue={read("to")}
+            aria-label="접수일 끝"
+          />
+          <button className="button small" type="submit">
+            검색
+          </button>
+        </form>
+
+        {params.get("reported_user_pk") && (
+          <p className="placeholder">
+            한 회원이 받은 신고만 보는 중입니다. 검색하면 해제됩니다.
+          </p>
+        )}
+        {error && <p className="error-text">{error}</p>}
+
+        <ReportTable
+          result={result}
+          error={error}
+          emptyText="조건에 맞는 신고가 없습니다."
+          onPageChange={goToPage}
         />
-        <input
-          type="date"
-          name="to"
-          defaultValue={read("to")}
-          aria-label="접수일 끝"
-        />
-        <button className="button small" type="submit">
-          검색
-        </button>
-      </form>
-
-      {params.get("reported_user_pk") && (
-        <p className="placeholder">
-          한 회원이 받은 신고만 보는 중입니다. 검색하면 해제됩니다.
-        </p>
-      )}
-      {error && <p className="error-text">{error}</p>}
-
-      <ReportTable
-        result={result}
-        error={error}
-        emptyText="조건에 맞는 신고가 없습니다."
-        onPageChange={goToPage}
-      />
+      </section>
     </>
   );
 }

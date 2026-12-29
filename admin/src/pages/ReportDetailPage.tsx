@@ -82,10 +82,12 @@ function ReportDetailView({ pk }: { pk: string }) {
             </dl>
           </div>
 
-          <div className="page-header">
-            <h2>처리</h2>
-          </div>
-          <HandleForm report={report} onSaved={setReport} />
+          <section className="detail-section">
+            <div className="page-header">
+              <h2>처리</h2>
+            </div>
+            <HandleForm report={report} onSaved={setReport} />
+          </section>
         </>
       )}
     </>
