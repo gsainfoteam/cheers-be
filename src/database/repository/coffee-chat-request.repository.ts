@@ -17,6 +17,7 @@ import { TxType } from "@src/global/types/tx.types";
 import { CheersDBError } from "@src/global/exceptions/cheers-db.error";
 import { coffeeChatRequest } from "@drizzle/schema/coffee-chat-request";
 import { coffeeChatContact } from "@drizzle/schema/coffee-chat-contact";
+import { coffeeChatReport } from "@drizzle/schema/coffee-chat-report";
 import { department } from "@drizzle/schema/department";
 import { student } from "@drizzle/schema/student";
 import { studentProfile } from "@drizzle/schema/student-profile";
@@ -55,6 +56,8 @@ export type SentRequestDetailRow = Omit<SentRequestRow, "graduated"> &
   > & {
     // 현업자 이름 (탈퇴 처리 후에는 null)
     graduatedName: string | null;
+    // 내가 이 요청을 신고했는지
+    reported: boolean;
     graduated: SentRequestRow["graduated"] & {
       companyLogoKey: string | null;
       links: string[] | null;
@@ -99,6 +102,8 @@ export type ReceivedRequestDetailRow = ReceivedRequestRow &
     activities: string[] | null;
     attachments: StudentAttachment[];
     studentContact: StudentContact | null;
+    // 내가 이 요청을 신고했는지
+    reported: boolean;
   };
 
 export type ReceivedRequestForShareRow = Pick<
@@ -119,6 +124,14 @@ export type NotificationTargetRow = Pick<CoffeeChatRequestRow, "pk"> & {
   studentActive: boolean;
   studentContact: StudentContact | null;
 };
+
+// 이 요청을 내가(user_pk) 신고했는지
+const isReportedBy = (userPk: string) =>
+  sql<boolean>`EXISTS (
+    SELECT 1 FROM ${coffeeChatReport}
+    WHERE ${coffeeChatReport.coffeeChatRequestPk} = ${coffeeChatRequest.pk}
+      AND ${coffeeChatReport.reporterUserPk} = ${userPk}
+  )`;
 
 // 내가(현업자 user_pk) 받은 요청
 const isReceivedBy = (graduatedUserPk: string) =>
@@ -313,6 +326,28 @@ export class CoffeeChatRequestRepository {
   WHERE r.pk = ?1;
    */
   // 보낸 요청 상세. 다른 재학생의 요청이면 null
+  /*
+  SELECT s.user_pk, g.user_pk FROM coffee_chat_request r
+  JOIN student s ON s.pk = r.student_pk JOIN graduated g ON g.pk = r.graduated_pk
+  WHERE r.pk = ?1;
+   */
+  // 신고할 때 내 요청인지와 상대를 확인
+  async findParticipants(
+    pk: string,
+  ): Promise<{ studentUserPk: string; graduatedUserPk: string } | null> {
+    const result = await this.dbService.db
+      .select({
+        studentUserPk: student.userPk,
+        graduatedUserPk: graduated.userPk,
+      })
+      .from(coffeeChatRequest)
+      .innerJoin(student, eq(student.pk, coffeeChatRequest.studentPk))
+      .innerJoin(graduated, eq(graduated.pk, coffeeChatRequest.graduatedPk))
+      .where(eq(coffeeChatRequest.pk, pk));
+
+    return result[0] ?? null;
+  }
+
   async findSentByPk(
     pk: string,
     studentUserPk: string,
@@ -325,6 +360,7 @@ export class CoffeeChatRequestRepository {
         sharedEmail: coffeeChatRequest.sharedEmail,
         sharedPhone: coffeeChatRequest.sharedPhone,
         graduatedName: users.name,
+        reported: isReportedBy(studentUserPk),
         graduated: {
           ...sentRequestColumns.graduated,
           companyLogoKey: companyAlias.logoKey,
@@ -434,6 +470,7 @@ export class CoffeeChatRequestRepository {
       .select({
         ...receivedRequestColumns,
         message: coffeeChatRequest.message,
+        reported: isReportedBy(graduatedUserPk),
         // 버전 하나에 첨부가 여러 개라 json 배열로 묶음 (pg 드라이버가 파싱)
         attachments: sql<StudentAttachment[]>`(
           SELECT COALESCE(

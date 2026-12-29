@@ -8,7 +8,7 @@
 
 | Name | Type | Default | Nullable | Children | Parents | Comment |
 | ---- | ---- | ------- | -------- | -------- | ------- | ------- |
-| pk | uuid |  | false | [public.coffee_chat_contact](public.coffee_chat_contact.md) [public.graduated](public.graduated.md) [public.refresh_token](public.refresh_token.md) [public.student](public.student.md) [public.user_consent](public.user_consent.md) [public.user_oauth_account](public.user_oauth_account.md) [public.student_email_send_log](public.student_email_send_log.md) |  |  |
+| pk | uuid |  | false | [public.coffee_chat_contact](public.coffee_chat_contact.md) [public.graduated](public.graduated.md) [public.refresh_token](public.refresh_token.md) [public.student](public.student.md) [public.user_consent](public.user_consent.md) [public.user_oauth_account](public.user_oauth_account.md) [public.student_email_send_log](public.student_email_send_log.md) [public.coffee_chat_report](public.coffee_chat_report.md) |  |  |
 | is_deleted | boolean | false | false |  |  | 탈퇴 유예기간이 끝나 개인정보를 지운 유저면 true |
 | status | user_status | 'pending'::user_status | false |  |  | 가입 진행 중이면 pending, 추가 정보 입력까지 마치면 active |
 | type | user_type |  | false |  |  | OAuth 로그인 요청에서 받음 |
@@ -46,6 +46,8 @@ erDiagram
 "public.user_consent" }o--|| "public.users" : ""
 "public.user_oauth_account" }o--|| "public.users" : ""
 "public.student_email_send_log" }o--|| "public.users" : ""
+"public.coffee_chat_report" }o--|| "public.users" : ""
+"public.coffee_chat_report" }o--|| "public.users" : ""
 
 "public.users" {
   uuid *pk
@@ -113,6 +115,17 @@ erDiagram
   smallint failed_attempt_count
   timestamp_with_time_zone created_at
   varchar_255_ email
+}
+"public.coffee_chat_report" {
+  uuid *pk
+  uuid coffee_chat_request_pk FK
+  uuid reporter_user_pk FK
+  uuid reported_user_pk FK
+  varchar_32_ reason_code FK
+  varchar_150_ detail
+  report_status status
+  timestamp_with_time_zone created_at
+  timestamp_with_time_zone updated_at
 }
 ```
 

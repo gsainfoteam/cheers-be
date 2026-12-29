@@ -50,6 +50,8 @@ FK는 모두 `ON DELETE NO ACTION`입니다. 부모 행을 지우기 전에 백�
 | [public.admin_audit_log](public.admin_audit_log.md) | 8 | 어드민의 데이터 변경 기록 (변경 전 · 후 값). 변경과 같은 트랜잭션에서 insert만 함. 대상이 지워져도 남도록 다른 테이블로 FK를 걸지 않음 | BASE TABLE |
 | [public.aligo_alert_state](public.aligo_alert_state.md) | 2 |  | BASE TABLE |
 | [public.alimtalk_template](public.alimtalk_template.md) | 6 |  | BASE TABLE |
+| [public.coffee_chat_report](public.coffee_chat_report.md) | 9 |  | BASE TABLE |
+| [public.report_reason](public.report_reason.md) | 3 |  | BASE TABLE |
 
 ## Stored procedures and functions
 
@@ -100,6 +102,7 @@ FK는 모두 `ON DELETE NO ACTION`입니다. 부모 행을 지우기 전에 백�
 | public.notification_event | coffee_chat_requested, contact_shared |
 | public.notification_status | failed, sent |
 | public.oauth_provider | apple, google, naver |
+| public.report_status | dismissed, pending, resolved |
 | public.user_status | active, pending |
 | public.user_type | graduated, student |
 
@@ -129,6 +132,10 @@ erDiagram
 "public.student_email_send_log" }o--|| "public.users" : ""
 "public.school_email_domain" }o--|| "public.school" : ""
 "public.company_name" }o--|| "public.company_alias" : ""
+"public.coffee_chat_report" }o--|| "public.coffee_chat_request" : ""
+"public.coffee_chat_report" }o--|| "public.users" : ""
+"public.coffee_chat_report" }o--|| "public.users" : ""
+"public.coffee_chat_report" }o--|| "public.report_reason" : ""
 
 "public.coffee_chat_contact" {
   uuid user_pk FK
@@ -350,6 +357,22 @@ erDiagram
   text message
   varchar_14_ button_name
   timestamp_with_time_zone updated_at
+}
+"public.coffee_chat_report" {
+  uuid *pk
+  uuid coffee_chat_request_pk FK
+  uuid reporter_user_pk FK
+  uuid reported_user_pk FK
+  varchar_32_ reason_code FK
+  varchar_150_ detail
+  report_status status
+  timestamp_with_time_zone created_at
+  timestamp_with_time_zone updated_at
+}
+"public.report_reason" {
+  varchar_32_ code
+  varchar_50_ label
+  integer sort_order
 }
 ```
 

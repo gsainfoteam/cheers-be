@@ -1,6 +1,6 @@
 # GET /api/v1/cheers/sent/{id}
 
-CRB-37 · 보낸 요청 상세 + 공유받은 연락처. 공유 후 처음 열람 시 student_viewed_at 기록\nCRB-54 · 선배가 탈퇴했거나 탈퇴 유예기간 중이면 연락처(email · phone)를 내리지 않고 탈퇴 안내
+CRB-37 · CRB-121 (reported) · 보낸 요청 상세 + 공유받은 연락처. 공유 후 처음 열람 시 student_viewed_at 기록\nCRB-54 · 선배가 탈퇴했거나 탈퇴 유예기간 중이면 연락처(email · phone)를 내리지 않고 탈퇴 안내
 
 ```mermaid
 sequenceDiagram
@@ -25,7 +25,7 @@ sequenceDiagram
   rect rgba(120, 120, 120, 0.12)
     Note over Client,PostgreSQL: transaction (DatabaseService.db.transaction)
     Service ->> CoffeeChatRequestRepository: findSentByPk(id, userPk, tx)
-    CoffeeChatRequestRepository ->> PostgreSQL: SELECT r.*, g.pk, gp.nickname, ca.name AS company, ca.logo_key, gp.department, gp.job,<br/>gp.hashtags, gp.links, u.name,<br/>isActiveAccount AS graduated_active<br/>FROM coffee_chat_request r<br/>JOIN student s ON s.pk = r.student_pk AND s.user_pk = ?<br/>JOIN graduated_profile gp<br/>JOIN company_alias ca ON ca.pk = gp.company_alias_pk<br/>JOIN graduated g JOIN users u ON u.pk = g.user_pk<br/>WHERE r.pk = ?
+    CoffeeChatRequestRepository ->> PostgreSQL: SELECT r.*, g.pk, gp.nickname, ca.name AS company, ca.logo_key, gp.department, gp.job,<br/>gp.hashtags, gp.links, u.name,<br/>isActiveAccount AS graduated_active,<br/>EXISTS(coffee_chat_report, reporter_user_pk = 나) AS reported<br/>FROM coffee_chat_request r<br/>JOIN student s ON s.pk = r.student_pk AND s.user_pk = ?<br/>JOIN graduated_profile gp<br/>JOIN company_alias ca ON ca.pk = gp.company_alias_pk<br/>JOIN graduated g JOIN users u ON u.pk = g.user_pk<br/>WHERE r.pk = ?
     Note right of PostgreSQL: 내가 보낸 요청만 (다른 재학생의 요청은 없는 것으로 봄)
     CoffeeChatRequestRepository -->> Service: row | null
     alt 요청 없음 또는 내가 보낸 요청이 아님
@@ -59,5 +59,5 @@ sequenceDiagram
   end
   Note right of Service: CRB-54: 탈퇴한 선배의 연락처는 응답에서 뺌. 프론트는 graduated_withdrawn = true로<br/>"탈퇴한 선배입니다" 안내를 띄움 (연락처가 null인 이유를 구분하는 값).<br/>DB의 shared_email · shared_phone은 지우지 않음 (탈퇴 정책상 요청 기록 보관).<br/>유예기간 중 선배가 다시 로그인해 탈퇴를 취소하면 연락처가 다시 내려감.<br/>탈퇴 처리 후에는 users.name이 지워져 null이므로 name은 항상 "탈퇴한 계정"
   Service -->> Controller: SentRequestDetailDto
-  Controller -->> Client: 200 { id, graduated (+ department · hashtags · company_logo_url · links), graduated_withdrawn, message, status, created_at, shared_contact }
+  Controller -->> Client: 200 { id, graduated (+ department · hashtags · company_logo_url · links), graduated_withdrawn, message, status, created_at, shared_contact, reported }
 ```

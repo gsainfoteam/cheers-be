@@ -44,6 +44,8 @@ export class SharedContactDto {
 
 export class SentRequestDetailDto extends SentRequestBaseDto {
   graduated: RequestGraduatedDetailDto;
+  /** 내가 이 요청을 이미 신고했으면 true */
+  reported: boolean;
   /** 공유 전이면 null */
   shared_contact: SharedContactDto | null;
 }

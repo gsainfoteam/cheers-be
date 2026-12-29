@@ -8,7 +8,7 @@
 
 | Name | Type | Default | Nullable | Children | Parents | Comment |
 | ---- | ---- | ------- | -------- | -------- | ------- | ------- |
-| pk | uuid |  | false | [public.notification_log](public.notification_log.md) |  |  |
+| pk | uuid |  | false | [public.notification_log](public.notification_log.md) [public.coffee_chat_report](public.coffee_chat_report.md) |  |  |
 | graduated_pk | uuid |  | false |  | [public.graduated](public.graduated.md) |  |
 | student_pk | uuid |  | false |  | [public.student_profile](public.student_profile.md) [public.student](public.student.md) |  |
 | student_profile_pk | uuid |  | false |  | [public.student_profile](public.student_profile.md) | 요청 당시의 재학생 정보 버전. 다른 학생의 버전이 들어가지 않도록 student_pk와 복합 FK |
@@ -44,6 +44,7 @@
 erDiagram
 
 "public.notification_log" }o--|| "public.coffee_chat_request" : ""
+"public.coffee_chat_report" }o--|| "public.coffee_chat_request" : ""
 "public.coffee_chat_request" }o--|| "public.graduated" : ""
 "public.coffee_chat_request" }o--|| "public.student_profile" : ""
 "public.coffee_chat_request" }o--|| "public.student" : ""
@@ -79,6 +80,17 @@ erDiagram
   text delivery_message
   timestamp_with_time_zone delivery_reported_at
   timestamp_with_time_zone delivery_next_check_at
+}
+"public.coffee_chat_report" {
+  uuid *pk
+  uuid coffee_chat_request_pk FK
+  uuid reporter_user_pk FK
+  uuid reported_user_pk FK
+  varchar_32_ reason_code FK
+  varchar_150_ detail
+  report_status status
+  timestamp_with_time_zone created_at
+  timestamp_with_time_zone updated_at
 }
 "public.graduated" {
   uuid *pk
