@@ -34,6 +34,8 @@ export class ReceivedRequestDetailDto {
   status: CoffeeChatRequestStatus;
   created_at: string;
   contact_shared_at: string | null;
+  /** 내가 이 요청을 이미 신고했으면 true */
+  reported: boolean;
   student: RequestStudentDto;
 }
 

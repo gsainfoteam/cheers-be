@@ -87,6 +87,7 @@ const detailRow = (
   sharedEmail: null,
   sharedPhone: null,
   graduatedName: "김철수",
+  reported: false,
   ...overrides,
 });
 
