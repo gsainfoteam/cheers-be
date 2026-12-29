@@ -1,7 +1,8 @@
 import {
   BadRequestException,
-  ConflictException,
   ForbiddenException,
+  HttpException,
+  HttpStatus,
   Injectable,
   Logger,
   NotFoundException,
@@ -12,6 +13,7 @@ import { SlackService } from "nestjs-slack";
 import { CoffeeChatReportRepository } from "@src/database/repository/coffee-chat-report.repository";
 import { CoffeeChatRequestRepository } from "@src/database/repository/coffee-chat-request.repository";
 import { GraduatedRepository } from "@src/database/repository/graduated.repository";
+import { REPORT_COOLDOWN_MS } from "./cheers.constants";
 import { CreateReportDto, CreateReportResponseDto } from "./dto/report.dto";
 import { ReportReasonService } from "./report-reason.service";
 
@@ -79,15 +81,24 @@ export class CheersReportService implements OnModuleInit {
     }
 
     // 상대가 탈퇴했어도 접수
-    const created = await this.coffeeChatReportRepository.create({
-      coffeeChatRequestPk: requestPk,
-      reporterUserPk,
-      reportedUserPk,
-      reasonCode: body.reason,
-      detail: body.detail || null,
-    });
-    if (!created) {
-      throw new ConflictException("Already reported");
+    const created = await this.coffeeChatReportRepository.create(
+      {
+        coffeeChatRequestPk: requestPk,
+        reporterUserPk,
+        reportedUserPk,
+        reasonCode: body.reason,
+        detail: body.detail || null,
+      },
+      REPORT_COOLDOWN_MS,
+    );
+    if ("retryAvailableAt" in created) {
+      throw new HttpException(
+        {
+          message: "Reported too recently",
+          retry_available_at: created.retryAvailableAt,
+        },
+        HttpStatus.TOO_MANY_REQUESTS,
+      );
     }
 
     this.notify(created.pk);

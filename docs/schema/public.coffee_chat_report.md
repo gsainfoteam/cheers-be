@@ -23,7 +23,6 @@
 | coffee_chat_report_reported_user_pk_users_pk_fk | FOREIGN KEY | FOREIGN KEY (reported_user_pk) REFERENCES users(pk) |
 | coffee_chat_report_reporter_user_pk_users_pk_fk | FOREIGN KEY | FOREIGN KEY (reporter_user_pk) REFERENCES users(pk) |
 | coffee_chat_report_pkey | PRIMARY KEY | PRIMARY KEY (pk) |
-| coffee_chat_report_coffee_chat_request_pk_reporter_user_pk_uniq | UNIQUE | UNIQUE (coffee_chat_request_pk, reporter_user_pk) |
 | coffee_chat_report_reason_code_report_reason_code_fk | FOREIGN KEY | FOREIGN KEY (reason_code) REFERENCES report_reason(code) |
 
 ## Indexes
@@ -31,7 +30,7 @@
 | Name | Definition |
 | ---- | ---------- |
 | coffee_chat_report_pkey | CREATE UNIQUE INDEX coffee_chat_report_pkey ON public.coffee_chat_report USING btree (pk) |
-| coffee_chat_report_coffee_chat_request_pk_reporter_user_pk_uniq | CREATE UNIQUE INDEX coffee_chat_report_coffee_chat_request_pk_reporter_user_pk_uniq ON public.coffee_chat_report USING btree (coffee_chat_request_pk, reporter_user_pk) |
+| coffee_chat_report_request_reporter_idx | CREATE INDEX coffee_chat_report_request_reporter_idx ON public.coffee_chat_report USING btree (coffee_chat_request_pk, reporter_user_pk) |
 
 ## Relations
 

@@ -18,6 +18,7 @@ import { CheersReportService } from "./cheers-report.service";
 import {
   CreateReportDto,
   CreateReportResponseDto,
+  ReportRateLimitErrorDto,
   ReportReasonListDto,
 } from "./dto/report.dto";
 import { ReportReasonService } from "./report-reason.service";
@@ -48,7 +49,10 @@ export class CheersReportController {
     400: "요청 형식 오류, 목록에 없는 사유",
     403: "가입을 마치지 않음, 재학생이 아님",
     404: "요청이 없거나 내가 보낸 요청이 아님",
-    409: "이미 신고한 요청",
+    429: {
+      description: "같은 요청을 1분 안에 다시 신고함",
+      type: ReportRateLimitErrorDto,
+    },
   })
   async reportGraduated(
     @Param("id", ParseUUIDPipe) id: string,
@@ -66,7 +70,10 @@ export class CheersReportController {
     400: "요청 형식 오류, 목록에 없는 사유",
     403: "가입을 마치지 않음, 현업자가 아님, 명함 인증이 취소됨",
     404: "요청이 없거나 내가 받은 요청이 아님",
-    409: "이미 신고한 요청",
+    429: {
+      description: "같은 요청을 1분 안에 다시 신고함",
+      type: ReportRateLimitErrorDto,
+    },
   })
   async reportStudent(
     @Param("id", ParseUUIDPipe) id: string,
