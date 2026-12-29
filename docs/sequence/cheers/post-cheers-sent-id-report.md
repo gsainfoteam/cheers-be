@@ -2,6 +2,8 @@
 
 CRB-121 · 재학생이 커피챗 요청의 현업자를 신고 (연락처 공유 전에도 가능). 요청당 한 번. 신고 대상은 서버가 요청에서 정함
 
+CRB-122 · 접수되면 신고 전용 Slack 채널에 접수 사실과 어드민 링크를 알림 (개인정보 없음)
+
 ```mermaid
 sequenceDiagram
   autonumber
@@ -14,6 +16,8 @@ sequenceDiagram
   participant CoffeeChatRequestRepository
   participant CoffeeChatReportRepository
   participant PostgreSQL@{ "type": "database" }
+  participant SlackService
+  participant Slack as Slack
 
   Client ->> Guard: POST /api/v1/cheers/sent/#lt;id#gt;/report { reason, detail? }<br/>Authorization: Bearer #lt;access token#gt;
   Note over Client,Guard: ref: UserGuard, UserTypeGuard — flow/auth-guards.md<br/>@UserTypes(["student"])<br/>401 Missing access token / Token expired / Invalid token<br/>403 Signup is not completed / User type not allowed
@@ -42,6 +46,17 @@ sequenceDiagram
   alt null (이미 신고함)
     Service --x Client: 409 Already reported
   end
+  Note over Service,Slack: 알림은 응답을 기다리지 않고 보냄 (저장되면 바로 201)
+  opt SLACK_REPORT_WEBHOOK_URL이 설정됨
+    Service -) SlackService: sendText("[NEW REPORT] 접수 + #lt;ADMIN_BASE_URL#gt;/reports/#lt;신고 id#gt;", channel: report)
+    SlackService -) Slack: webhook POST
+    Note right of SlackService: ADMIN_BASE_URL이 비어 있으면 링크 없이 보냄
+  end
+  opt SLACK_REPORT_WEBHOOK_URL 또는 ADMIN_BASE_URL이 비어 있음
+    Service -) SlackService: sendText("신고 접수, 비어 있는 환경 변수 이름", channel: bug)
+    SlackService -) Slack: webhook POST (bug 채널)
+  end
+  Note right of Service: 연결 실패는 error 로그만 남기고 재시도하지 않음 (접수에는 영향 없음).<br/>400 · 403 · 404 · 409로 끝난 요청은 알리지 않음
   Service -->> Controller: { id, created_at }
   Controller -->> Client: 201 { id, created_at }
 ```
