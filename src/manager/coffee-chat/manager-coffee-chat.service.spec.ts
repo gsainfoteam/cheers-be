@@ -4,6 +4,7 @@ import {
   NotFoundException,
 } from "@nestjs/common";
 import { AdminCoffeeChatRequestRepository } from "@src/admin-repository/admin-coffee-chat-request.repository";
+import { AdminCoffeeChatReportRepository } from "@src/admin-repository/admin-coffee-chat-report.repository";
 import { AdminAuditLogRepository } from "@src/admin-repository/admin-audit-log.repository";
 import { AdminNotificationLogRepository } from "@src/admin-repository/admin-notification-log.repository";
 import { DatabaseService } from "@src/database/database.service";
@@ -62,6 +63,12 @@ describe("ManagerCoffeeChatService", () => {
     findByRequestPk: jest.fn(),
     findByPk: jest.fn(),
   };
+  const reports = {
+    findPage: jest.fn(),
+    findByPk: jest.fn(),
+    findForUpdate: jest.fn(),
+    update: jest.fn(),
+  };
   const deliverySync = { refresh: jest.fn() };
   const tx = {} as TxType;
   const dbService = {
@@ -87,6 +94,7 @@ describe("ManagerCoffeeChatService", () => {
     templateCache as unknown as AlimtalkTemplateCache,
     alimtalk as unknown as AlimtalkService,
     balanceAlert as unknown as AligoBalanceAlertService,
+    reports as unknown as AdminCoffeeChatReportRepository,
   );
 
   beforeEach(() => jest.resetAllMocks());
@@ -551,6 +559,85 @@ describe("ManagerCoffeeChatService", () => {
       ).rejects.toBeInstanceOf(NotFoundException);
       expect(auditLogs.insert).not.toHaveBeenCalled();
       expect(templateCache.refresh).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("updateReport", () => {
+    const row = {
+      pk: "report",
+      status: "resolved",
+      reporterUserPk: "gu",
+      detail: null,
+      adminMemo: "경고함",
+      createdAt: NOW,
+      updatedAt: NOW,
+      reason: { code: "abuse", label: "욕설" },
+      student: { userPk: "su", name: "김재학", department: "d", active: true },
+      graduated: {
+        userPk: "gu",
+        name: "박현업",
+        nickname: "현업",
+        company: "c",
+        active: true,
+      },
+      request: {
+        pk: "request",
+        message: null,
+        createdAt: NOW,
+        contactSharedAt: null,
+      },
+    };
+
+    it("보내지 않은 값은 두고, 바뀌면 감사 로그를 남김", async () => {
+      reports.findForUpdate.mockResolvedValue({
+        status: "pending",
+        adminMemo: "경고함",
+      });
+      reports.findByPk.mockResolvedValue(row);
+
+      const result = await service.updateReport(
+        "report",
+        { status: "resolved" },
+        manager,
+      );
+
+      expect(reports.update).toHaveBeenCalledWith(
+        "report",
+        { status: "resolved", adminMemo: "경고함" },
+        tx,
+      );
+      expect(auditLogs.insert).toHaveBeenCalledWith(
+        expect.objectContaining({
+          action: "coffee_chat_report.update",
+          before: { status: "pending", memo: "경고함" },
+          after: { status: "resolved", memo: "경고함" },
+        }),
+        tx,
+      );
+      // 현업자가 신고자면 대상은 재학생
+      expect(result.reporter.user_pk).toBe("gu");
+      expect(result.reported.user_pk).toBe("su");
+    });
+
+    it("값이 같으면 저장하지 않고, 빈 요청은 400, 없는 신고는 404", async () => {
+      reports.update.mockClear();
+      auditLogs.insert.mockClear();
+      reports.findForUpdate.mockResolvedValue({
+        status: "resolved",
+        adminMemo: null,
+      });
+      reports.findByPk.mockResolvedValue(row);
+      await service.updateReport("report", { memo: "" }, manager);
+      expect(reports.update).not.toHaveBeenCalled();
+      expect(auditLogs.insert).not.toHaveBeenCalled();
+
+      await expect(service.updateReport("report", {}, manager)).rejects.toThrow(
+        BadRequestException,
+      );
+      reports.findForUpdate.mockResolvedValue(null);
+      await expect(
+        service.updateReport("report", { memo: "a" }, manager),
+      ).rejects.toThrow(NotFoundException);
     });
   });
 });

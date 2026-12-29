@@ -8,6 +8,10 @@ import {
   AdminCoffeeChatRequestRepository,
   AdminCoffeeChatRequestRow,
 } from "@src/admin-repository/admin-coffee-chat-request.repository";
+import {
+  AdminCoffeeChatReportRepository,
+  AdminCoffeeChatReportRow,
+} from "@src/admin-repository/admin-coffee-chat-report.repository";
 import { AdminAuditLogRepository } from "@src/admin-repository/admin-audit-log.repository";
 import {
   AdminAlimtalkTemplateRepository,
@@ -25,6 +29,10 @@ import {
   AligoStatusDto,
   AlimtalkTemplateDto,
   AlimtalkTemplateListDto,
+  CoffeeChatReportDetailDto,
+  CoffeeChatReportDto,
+  CoffeeChatReportListQueryDto,
+  CoffeeChatReportPartyDto,
   CoffeeChatRequestDetailDto,
   CoffeeChatRequestDto,
   CoffeeChatRequestListQueryDto,
@@ -34,6 +42,7 @@ import {
   NotificationLogItemDto,
   NotificationLogListQueryDto,
   UpdateAlimtalkTemplateRequestDto,
+  UpdateCoffeeChatReportRequestDto,
 } from "@src/manager/coffee-chat/dto/manager-coffee-chat.dto";
 import { AligoBalanceAlertService } from "@src/notification/aligo-balance-alert.service";
 import { AlimtalkTemplateCache } from "@src/notification/alimtalk-template.cache";
@@ -64,6 +73,7 @@ export class ManagerCoffeeChatService {
     private readonly templateCache: AlimtalkTemplateCache,
     private readonly alimtalkService: AlimtalkService,
     private readonly balanceAlertService: AligoBalanceAlertService,
+    private readonly reportRepository: AdminCoffeeChatReportRepository,
   ) {}
 
   async listRequests(
@@ -104,6 +114,89 @@ export class ManagerCoffeeChatService {
       student_viewed_at: request.studentViewedAt,
       notifications: logs.map((log) => this.toLogDto(log)),
     };
+  }
+
+  async listReports(
+    query: CoffeeChatReportListQueryDto,
+  ): Promise<PageResponseDto<CoffeeChatReportDto>> {
+    const { page, size } = query;
+    const { rows, total } = await this.reportRepository.findPage(
+      {
+        ...this.toPeriod(query),
+        status: query.status,
+        reportedUserPk: query.reported_user_pk,
+      },
+      toOffset(page, size),
+      size,
+    );
+
+    return {
+      items: rows.map((row) => this.toReportDto(row)),
+      page,
+      size,
+      total,
+    };
+  }
+
+  async getReport(pk: string): Promise<CoffeeChatReportDetailDto> {
+    const row = await this.reportRepository.findByPk(pk);
+    if (!row) {
+      throw new NotFoundException("Report not found.");
+    }
+    return {
+      ...this.toReportDto(row),
+      detail: row.detail,
+      memo: row.adminMemo,
+      updated_at: row.updatedAt,
+      request: {
+        pk: row.request.pk,
+        message: row.request.message,
+        created_at: row.request.createdAt,
+        contact_shared_at: row.request.contactSharedAt,
+      },
+    };
+  }
+
+  // 신고 처리 (CRB-120). 변경과 감사 로그는 같은 트랜잭션
+  async updateReport(
+    pk: string,
+    req: UpdateCoffeeChatReportRequestDto,
+    manager: ManagerContext,
+  ): Promise<CoffeeChatReportDetailDto> {
+    if (req.status === undefined && req.memo === undefined) {
+      throw new BadRequestException("At least one field is required.");
+    }
+
+    await this.dbService.db.transaction(async (tx) => {
+      const before = await this.reportRepository.findForUpdate(pk, tx);
+      if (!before) {
+        throw new NotFoundException("Report not found.");
+      }
+      const after = {
+        status: req.status ?? before.status,
+        adminMemo: req.memo === undefined ? before.adminMemo : req.memo || null,
+      };
+      if (
+        after.status === before.status &&
+        after.adminMemo === before.adminMemo
+      ) {
+        return;
+      }
+      await this.reportRepository.update(pk, after, tx);
+      await this.adminAuditLogRepository.insert(
+        {
+          adminEmail: manager.email,
+          action: "coffee_chat_report.update",
+          targetType: "coffee_chat_report",
+          targetId: pk,
+          before: { status: before.status, memo: before.adminMemo },
+          after: { status: after.status, memo: after.adminMemo },
+        },
+        tx,
+      );
+    });
+
+    return this.getReport(pk);
   }
 
   async listNotificationLogs(
@@ -338,6 +431,36 @@ export class ManagerCoffeeChatService {
       created_at: row.createdAt,
       graduated_viewed_at: row.graduatedViewedAt,
       contact_shared_at: row.contactSharedAt,
+    };
+  }
+
+  // 신고자 · 대상은 요청의 두 당사자
+  private toReportDto(row: AdminCoffeeChatReportRow): CoffeeChatReportDto {
+    const student: CoffeeChatReportPartyDto = {
+      user_pk: row.student.userPk,
+      type: "student",
+      name: row.student.name,
+      nickname: null,
+      affiliation: row.student.department,
+      active: row.student.active,
+    };
+    const graduated: CoffeeChatReportPartyDto = {
+      user_pk: row.graduated.userPk,
+      type: "graduated",
+      name: row.graduated.name,
+      nickname: row.graduated.nickname,
+      affiliation: row.graduated.company,
+      active: row.graduated.active,
+    };
+    const byStudent = row.reporterUserPk === student.user_pk;
+
+    return {
+      pk: row.pk,
+      status: row.status,
+      reason: row.reason,
+      reporter: byStudent ? student : graduated,
+      reported: byStudent ? graduated : student,
+      created_at: row.createdAt,
     };
   }
 

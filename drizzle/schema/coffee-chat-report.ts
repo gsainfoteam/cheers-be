@@ -14,6 +14,7 @@ CREATE TABLE "coffee_chat_report" (
     "reason_code"            varchar(64)              NOT NULL REFERENCES "report_reason" ("code"),
     "detail"                 varchar(150)             NULL,
     "status"                 report_status            NOT NULL DEFAULT 'pending',
+    "admin_memo"             varchar(500)             NULL,
     "created_at"             timestamp with time zone NOT NULL DEFAULT NOW(),
     "updated_at"             timestamp with time zone NOT NULL DEFAULT NOW(),
     UNIQUE ("coffee_chat_request_pk", "reporter_user_pk")
@@ -41,7 +42,9 @@ export const coffeeChatReport = pgTable(
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
       .defaultNow(),
-    // status를 바꿀 때 갱신
+    // 어드민의 처리 메모 (CRB-120). 신고자 · 대상에게는 보이지 않음
+    adminMemo: varchar("admin_memo", { length: 500 }),
+    // status · admin_memo를 바꿀 때 갱신
     updatedAt: timestamp("updated_at", { withTimezone: true })
       .notNull()
       .defaultNow(),

@@ -91,6 +91,7 @@ erDiagram
   report_status status
   timestamp_with_time_zone created_at
   timestamp_with_time_zone updated_at
+  varchar_500_ admin_memo
 }
 "public.graduated" {
   uuid *pk

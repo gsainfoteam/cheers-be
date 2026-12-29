@@ -5,6 +5,7 @@ import { AdminDashboardRepository } from "@src/admin-repository/admin-dashboard.
 import { AdminAccountRepository } from "@src/admin-repository/admin-account.repository";
 import { AdminDevUserRepository } from "@src/admin-repository/admin-dev-user.repository";
 import { AdminCoffeeChatRequestRepository } from "@src/admin-repository/admin-coffee-chat-request.repository";
+import { AdminCoffeeChatReportRepository } from "@src/admin-repository/admin-coffee-chat-report.repository";
 import { AdminAlimtalkTemplateRepository } from "@src/admin-repository/admin-alimtalk-template.repository";
 import { AdminNotificationLogRepository } from "@src/admin-repository/admin-notification-log.repository";
 import { AdminConsentRepository } from "@src/admin-repository/admin-consent.repository";
@@ -22,6 +23,7 @@ const repositories = [
   AdminDashboardRepository,
   AdminAccountRepository,
   AdminCoffeeChatRequestRepository,
+  AdminCoffeeChatReportRepository,
   AdminDevUserRepository,
   AdminNotificationLogRepository,
   AdminAlimtalkTemplateRepository,
