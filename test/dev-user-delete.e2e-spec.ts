@@ -110,6 +110,12 @@ describe("개발용 회원 완전탈퇴 (DEV_USER_DELETE_ENABLED=true)", () => {
       status: "sent",
       recipient: "graduated-contact@example.com",
     });
+    // 신고가 있는 요청도 완전탈퇴에서 지워져야 함
+    await http(ctx)
+      .post(`/api/v1/cheers/sent/${res.body.id}/report`)
+      .set("Authorization", bearer(studentSession))
+      .send({ reason: "other" })
+      .expect(201);
     return res.body.id;
   };
 

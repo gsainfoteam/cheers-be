@@ -66,3 +66,10 @@ export const adminAccessTargetType = pgEnum("admin_access_target_type", [
   // 개발용 회원 완전탈퇴 (CRB-72). 열람이 아니라 삭제 기록
   "dev_user_hard_delete",
 ]);
+
+// 커피챗 신고 처리 상태. 접수하면 pending, 나머지는 어드민 처리용 (CRB-121)
+export const reportStatus = pgEnum("report_status", [
+  "pending",
+  "resolved",
+  "dismissed",
+]);

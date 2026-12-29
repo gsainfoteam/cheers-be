@@ -8,6 +8,7 @@ import { join } from "node:path";
 import { adminAccessLog } from "./schema/admin-access-log";
 import { coffeeChatContact } from "./schema/coffee-chat-contact";
 import { coffeeChatRequest } from "./schema/coffee-chat-request";
+import { coffeeChatReport } from "./schema/coffee-chat-report";
 import { companyAlias } from "./schema/company-alias";
 import { companyName } from "./schema/company-name";
 import { consent } from "./schema/consent";
@@ -251,6 +252,9 @@ export async function deleteDevData(tx: Tx): Promise<void> {
   await tx
     .delete(notificationLog)
     .where(inArray(notificationLog.coffeeChatRequestPk, devRequestPks));
+  await tx
+    .delete(coffeeChatReport)
+    .where(inArray(coffeeChatReport.coffeeChatRequestPk, devRequestPks));
   await tx
     .delete(coffeeChatRequest)
     .where(
